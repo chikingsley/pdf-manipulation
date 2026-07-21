@@ -1,0 +1,26 @@
+schema_version = 1
+
+[[assets]]
+id = "occulta-font"
+name = "OCRmyPDF Occulta glyphless font"
+kind = "embedded-base64"
+path = "apps/web/src/ocr/occulta-font.ts"
+symbol = "OCCULTA_BASE64"
+license = "Apache-2.0"
+source = "OCRmyPDF 17.7.0: src/ocrmypdf/data/Occulta.ttf"
+source_url = "https://github.com/ocrmypdf/OCRmyPDF/blob/v17.7.0/REUSE.toml#L169-L173"
+expected_sha256 = "a1abee200c4d1b3d51295e0d9618b90883e67e3224c50cb31949f46933171903"
+distributed = true
+
+[[assets]]
+id = "pdfium-wasm"
+name = "PDFium WebAssembly binary"
+kind = "npm-file"
+package = "@embedpdf/pdfium"
+package_version = "2.14.4"
+path = "dist/pdfium.wasm"
+license = "BSD-3-Clause AND Apache-2.0"
+source = "@embedpdf/pdfium 2.14.4 browser bundle"
+source_url = "https://github.com/embedpdf/embed-pdf-viewer/tree/main/packages/pdfium"
+expected_sha256 = "c0af5a6aca30d7e54a149c3a68e317116ca906d6edc28fd3318b12c7d9478ac8"
+distributed = true

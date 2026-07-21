@@ -3,21 +3,28 @@ from __future__ import annotations
 import argparse
 import sys
 from pathlib import Path
+from typing import TYPE_CHECKING, cast
 
 from pdf_pipeline.ocr.adapters.surya import load_surya_overlay_pages
-from pdf_pipeline.ocr.constants import DEFAULT_DEVICE, DEFAULT_OCR_VERSION, DEFAULT_RECONCILE_MODEL
+from pdf_pipeline.ocr.benchmark import BENCHMARK_ENGINES, DEFAULT_ENGINES, run_ocr_benchmark
+from pdf_pipeline.ocr.constants import DEFAULT_RECONCILE_MODEL
 from pdf_pipeline.ocr.mistral_sidecar import run_mistral_ocr
 from pdf_pipeline.ocr.rebuild import rebuild_pdf
-from pdf_pipeline.ocr.reconcile import reconcile_words
+from pdf_pipeline.ocr.reconcile import apply_local_corrections, reconcile_words
 from pdf_pipeline.ocr.visualize import render_pdf_page_previews, visualize_bboxes, visualize_overlay_pages
 from pdf_pipeline.ocr.workflows.compare import CompareOptions, run_compare
 from pdf_pipeline.ocr.workflows.pipeline import PipelineOptions, run_pipeline
 from pdf_pipeline.ocr.workflows.searchable import SearchableOptions, run_searchable_pdf
 
+if TYPE_CHECKING:
+    from pdf_pipeline.ocr.backends.rapidocr import RapidOcrEngineName
+
 COMMANDS = {
     "searchable",
+    "benchmark",
     "mistral-ocr",
     "reconcile",
+    "correct",
     "rebuild",
     "review-bboxes",
     "review-surya",
@@ -30,8 +37,10 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="searchable-pdf-ocr")
     subparsers = parser.add_subparsers(dest="command", required=True)
     add_searchable_command(subparsers)
+    add_benchmark_command(subparsers)
     add_mistral_command(subparsers)
     add_reconcile_command(subparsers)
+    add_correct_command(subparsers)
     add_rebuild_command(subparsers)
     add_review_bboxes_command(subparsers)
     add_review_surya_command(subparsers)
@@ -40,24 +49,20 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
+def add_benchmark_command(subparsers: argparse._SubParsersAction[argparse.ArgumentParser]) -> None:
+    benchmark = subparsers.add_parser("benchmark")
+    benchmark.add_argument("--manifest", type=Path, default=Path("apps/web/tests/corpus/manifest.json"))
+    benchmark.add_argument("--output-dir", type=Path, default=Path("outputs/milestone-3/ocr-benchmark"))
+    benchmark.add_argument("--engine", choices=BENCHMARK_ENGINES, action="append")
+    benchmark.add_argument("--jobs", type=int, default=1)
+    benchmark.set_defaults(func=run_benchmark_command)
+
+
 def add_searchable_arguments(parser: argparse.ArgumentParser, *, include_ocr_backend: bool = True) -> None:
     if include_ocr_backend:
-        parser.add_argument("--ocr-backend", choices=("paddle", "rapidocr"), default="rapidocr")
+        parser.add_argument("--ocr-backend", choices=("rapidocr",), default="rapidocr")
+    parser.add_argument("--rapidocr-engine", choices=BENCHMARK_ENGINES, default="onnxruntime")
     parser.add_argument("-l", "--language", action="append")
-    parser.add_argument("--device", default=DEFAULT_DEVICE)
-    parser.add_argument("--ocr-version", default=DEFAULT_OCR_VERSION)
-    parser.add_argument("--det-model-name")
-    parser.add_argument("--rec-model-name")
-    parser.add_argument("--det-model-dir")
-    parser.add_argument("--rec-model-dir")
-    parser.add_argument("--engine", choices=("paddle", "paddle_static", "paddle_dynamic", "onnxruntime"))
-    parser.add_argument("--enable-hpi", action="store_true")
-    parser.add_argument("--use-tensorrt", action="store_true")
-    parser.add_argument("--precision", choices=("fp32", "fp16"), default="fp32")
-    parser.add_argument("--cpu-threads", type=int)
-    parser.add_argument("--rec-batch-size", type=int)
-    parser.add_argument("--enable-orientation", action="store_true")
-    parser.add_argument("--enable-unwarping", action="store_true")
     parser.add_argument("--pages")
     parser.add_argument("--jobs", type=int)
     parser.add_argument("--force-ocr", action="store_true")
@@ -95,6 +100,14 @@ def add_reconcile_command(subparsers: argparse._SubParsersAction[argparse.Argume
     reconcile.add_argument("--model", default=DEFAULT_RECONCILE_MODEL)
     reconcile.add_argument("--timeout", type=float, default=600.0)
     reconcile.set_defaults(func=run_reconcile)
+
+
+def add_correct_command(subparsers: argparse._SubParsersAction[argparse.ArgumentParser]) -> None:
+    correct = subparsers.add_parser("correct")
+    correct.add_argument("--words-jsonl", type=Path, required=True)
+    correct.add_argument("--corrections", type=Path, required=True)
+    correct.add_argument("--out", type=Path, required=True)
+    correct.set_defaults(func=run_correct)
 
 
 def add_rebuild_command(subparsers: argparse._SubParsersAction[argparse.ArgumentParser]) -> None:
@@ -137,7 +150,7 @@ def add_compare_backends_command(subparsers: argparse._SubParsersAction[argparse
     compare = subparsers.add_parser("compare-backends")
     compare.add_argument("input_pdf", type=Path)
     compare.add_argument("out_dir", type=Path)
-    compare.add_argument("--backend", choices=("paddle", "rapidocr"), action="append")
+    compare.add_argument("--backend", choices=("rapidocr",), action="append")
     compare.add_argument("--preview-page", type=int, action="append")
     add_searchable_arguments(compare, include_ocr_backend=False)
     compare.set_defaults(func=run_compare_backends)
@@ -198,21 +211,8 @@ def run_searchable(args: argparse.Namespace) -> int:
             input_pdf=args.input_pdf,
             output_pdf=args.output_pdf,
             ocr_backend=args.ocr_backend,
+            rapidocr_engine=args.rapidocr_engine,
             language=tuple(args.language or ["eng"]),
-            device=args.device,
-            ocr_version=args.ocr_version,
-            det_model_name=args.det_model_name,
-            rec_model_name=args.rec_model_name,
-            det_model_dir=args.det_model_dir,
-            rec_model_dir=args.rec_model_dir,
-            engine=args.engine,
-            enable_hpi=args.enable_hpi,
-            use_tensorrt=args.use_tensorrt,
-            precision=args.precision,
-            cpu_threads=args.cpu_threads,
-            rec_batch_size=args.rec_batch_size,
-            enable_orientation=args.enable_orientation,
-            enable_unwarping=args.enable_unwarping,
             words_jsonl=args.words_jsonl,
             pages=args.pages,
             jobs=args.jobs,
@@ -224,6 +224,15 @@ def run_searchable(args: argparse.Namespace) -> int:
             output_type=args.output_type,
         )
     )
+
+
+def run_benchmark_command(args: argparse.Namespace) -> int:
+    engines = cast("tuple[RapidOcrEngineName, ...]", tuple(args.engine or DEFAULT_ENGINES))
+    report = run_ocr_benchmark(args.manifest, args.output_dir, engines=engines, page_workers=args.jobs)
+    print(f"fastest_complete_pipeline={report['summary']['fastestCompletePipeline']}")
+    print(f"fastest_pipeline_by_case={report['summary']['fastestPipelineByCase']}")
+    print(f"report={args.output_dir.expanduser().resolve() / 'report.json'}")
+    return 0
 
 
 def run_mistral(args: argparse.Namespace) -> int:
@@ -246,6 +255,17 @@ def run_reconcile(args: argparse.Namespace) -> int:
         base_url=args.base_url,
         model=args.model,
         timeout=args.timeout,
+    )
+    print(f"pages={pages} corrections={corrections}")
+    print(f"out={args.out}")
+    return 0
+
+
+def run_correct(args: argparse.Namespace) -> int:
+    pages, corrections = apply_local_corrections(
+        words_jsonl=args.words_jsonl.expanduser().resolve(),
+        corrections_json=args.corrections.expanduser().resolve(),
+        output_jsonl=args.out.expanduser(),
     )
     print(f"pages={pages} corrections={corrections}")
     print(f"out={args.out}")
@@ -315,22 +335,9 @@ def run_compare_backends(args: argparse.Namespace) -> int:
         CompareOptions(
             input_pdf=args.input_pdf,
             out_dir=args.out_dir,
-            backends=tuple(args.backend or ["paddle", "rapidocr"]),
+            backends=tuple(args.backend or ["rapidocr"]),
+            rapidocr_engine=args.rapidocr_engine,
             language=tuple(args.language or ["eng"]),
-            device=args.device,
-            ocr_version=args.ocr_version,
-            det_model_name=args.det_model_name,
-            rec_model_name=args.rec_model_name,
-            det_model_dir=args.det_model_dir,
-            rec_model_dir=args.rec_model_dir,
-            engine=args.engine,
-            enable_hpi=args.enable_hpi,
-            use_tensorrt=args.use_tensorrt,
-            precision=args.precision,
-            cpu_threads=args.cpu_threads,
-            rec_batch_size=args.rec_batch_size,
-            enable_orientation=args.enable_orientation,
-            enable_unwarping=args.enable_unwarping,
             pages=args.pages,
             jobs=args.jobs,
             force_ocr=args.force_ocr,
@@ -362,21 +369,8 @@ def run_pipeline_command(args: argparse.Namespace) -> int:
             input_pdf=args.input_pdf,
             out_dir=args.out_dir,
             ocr_backend=args.ocr_backend,
+            rapidocr_engine=args.rapidocr_engine,
             language=tuple(args.language or ["eng"]),
-            device=args.device,
-            ocr_version=args.ocr_version,
-            det_model_name=args.det_model_name,
-            rec_model_name=args.rec_model_name,
-            det_model_dir=args.det_model_dir,
-            rec_model_dir=args.rec_model_dir,
-            engine=args.engine,
-            enable_hpi=args.enable_hpi,
-            use_tensorrt=args.use_tensorrt,
-            precision=args.precision,
-            cpu_threads=args.cpu_threads,
-            rec_batch_size=args.rec_batch_size,
-            enable_orientation=args.enable_orientation,
-            enable_unwarping=args.enable_unwarping,
             pages=args.pages,
             jobs=args.jobs,
             force_ocr=args.force_ocr,

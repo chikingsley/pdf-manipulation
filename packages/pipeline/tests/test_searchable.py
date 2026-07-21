@@ -11,6 +11,12 @@ def test_searchable_passes_ocr_backend_to_ocrmypdf(tmp_path: Path, monkeypatch: 
     input_pdf = tmp_path / "input.pdf"
     output_pdf = tmp_path / "output.pdf"
     words_jsonl = tmp_path / "words.jsonl"
+    timings_jsonl = tmp_path / "timings.jsonl"
+    progress_records: list[object] = []
+
+    def progress_callback(record: object) -> None:
+        progress_records.append(record)
+
     input_pdf.write_bytes(b"%PDF-1.4\n")
 
     def fake_ocr(*args: object, **kwargs: object) -> int:
@@ -18,7 +24,10 @@ def test_searchable_passes_ocr_backend_to_ocrmypdf(tmp_path: Path, monkeypatch: 
         assert args[1] == output_pdf
         assert kwargs["ocr_engine"] == "searchable-pdf-ocr"
         assert kwargs["ocr_backend"] == "rapidocr"
-        assert kwargs["paddle_debug_jsonl"] == str(words_jsonl)
+        assert kwargs["use_threads"] is True
+        assert kwargs["word_box_jsonl"] == str(words_jsonl)
+        assert kwargs["ocr_timing_jsonl"] == str(timings_jsonl)
+        assert kwargs["ocr_progress_callback"] is progress_callback
         output_pdf.parent.mkdir(parents=True, exist_ok=True)
         output_pdf.write_text("pdf", encoding="utf-8")
         words_jsonl.write_text(
@@ -30,7 +39,14 @@ def test_searchable_passes_ocr_backend_to_ocrmypdf(tmp_path: Path, monkeypatch: 
     monkeypatch.setattr(searchable_workflow.ocrmypdf, "ocr", fake_ocr)
 
     exit_code = searchable_workflow.run_searchable_pdf(
-        SearchableOptions(input_pdf=input_pdf, output_pdf=output_pdf, ocr_backend="rapidocr", words_jsonl=words_jsonl)
+        SearchableOptions(
+            input_pdf=input_pdf,
+            output_pdf=output_pdf,
+            ocr_backend="rapidocr",
+            words_jsonl=words_jsonl,
+            ocr_timing_jsonl=timings_jsonl,
+            progress_callback=progress_callback,
+        )
     )
 
     assert exit_code == 0

@@ -8,8 +8,9 @@ version = "0.1.0"
 description = "OCR to searchable PDF to faithful ClearScan text layer."
 readme = "README.md"
 requires-python = ">=3.12"
-license = "MPL-2.0"
+license = "MPL-2.0 OR AGPL-3.0-or-later"
 authors = [
+    { name = "Clemens Fruhwirth", email = "clemens@endorphin.org" },
     { name = "chikingsley", email = "cheez2012@gmail.com" },
 ]
 dependencies = [
@@ -17,13 +18,14 @@ dependencies = [
     "mistralai>=2.5.0",
     "ocrmypdf>=17.7.0",
     "onnxruntime>=1.27.0",
-    "paddleocr>=3.7.0",
-    "paddlepaddle>=3.3.1",
-    "pillow>=12.2.0",
+    "opencv-python-headless>=4.13.0.92",
+    "pikepdf>=10.9.1",
+    "pillow>=12.3.0",
     "pydantic>=2.13.4",
-    "pymupdf>=1.27.2.3",
+    "pymupdf>=1.28.0",
+    "python-bidi>=0.6.11",
     "python-dotenv>=1.2.2",
-    "rapidocr>=3.9.0",
+    "rapidocr>=3.9.1",
 ]
 
 [project.scripts]
@@ -36,3 +38,8 @@ clearscan-verify = "pdf_pipeline.verify:main"
 
 [project.entry-points.ocrmypdf]
 pdf_pipeline_ocr = "pdf_pipeline.ocr.plugin"
+
+[project.optional-dependencies]
+openvino = [
+    "openvino>=2026.2.1",
+]

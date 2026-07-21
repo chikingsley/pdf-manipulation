@@ -1,0 +1,30 @@
+version = 1
+
+[[annotations]]
+path = ["**"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 chikingsley <cheez2012@gmail.com>"
+SPDX-License-Identifier = "AGPL-3.0-or-later"
+
+[[annotations]]
+path = [
+    ".gitignore",
+    "README.md",
+    "pyproject.toml",
+    "packages/pipeline/**",
+]
+precedence = "override"
+SPDX-FileCopyrightText = [
+    "2025-2026 Clemens Fruhwirth <clemens@endorphin.org>",
+    "2026 chikingsley <cheez2012@gmail.com>",
+]
+SPDX-License-Identifier = "MPL-2.0 OR AGPL-3.0-or-later"
+
+[[annotations]]
+path = ["apps/web/src/ocr/occulta-font.ts"]
+precedence = "override"
+SPDX-FileCopyrightText = [
+    "2026 James R. Barlow",
+    "2026 chikingsley <cheez2012@gmail.com>",
+]
+SPDX-License-Identifier = "AGPL-3.0-or-later AND Apache-2.0"

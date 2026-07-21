@@ -43,7 +43,7 @@ def text_spans(pdf: Path, *, page_number: int) -> list[dict[str, Any]]:
     return spans
 
 
-def image_diff(left: Path, right: Path, diff: Path) -> dict[str, float | int]:
+def image_diff(left: Path, right: Path, diff: Path) -> dict[str, float | int | list[int] | None]:
     left_image = Image.open(left).convert("RGB")
     right_image = Image.open(right).convert("RGB")
     if left_image.size != right_image.size:
@@ -55,14 +55,20 @@ def image_diff(left: Path, right: Path, diff: Path) -> dict[str, float | int]:
 
     data = np.asarray(diff_image, dtype=np.uint16)
     per_pixel = data.sum(axis=2)
-    changed = int(np.count_nonzero(per_pixel))
+    changed_mask = per_pixel != 0
+    changed = int(np.count_nonzero(changed_mask))
     total = int(per_pixel.size)
+    changed_bbox_pixels: list[int] | None = None
+    if changed:
+        ys, xs = np.nonzero(changed_mask)
+        changed_bbox_pixels = [int(xs.min()), int(ys.min()), int(xs.max()) + 1, int(ys.max()) + 1]
     return {
         "width": left_image.width,
         "height": left_image.height,
         "changed_pixels": changed,
         "total_pixels": total,
         "changed_ratio": changed / total if total else 0.0,
+        "changed_bbox_pixels": changed_bbox_pixels,
         "mean_abs_channel_delta": float(data.mean()),
         "max_channel_delta": int(data.max(initial=0)),
     }

@@ -1,0 +1,366 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-07-20T10:53:49Z",
+  "title": "Design System: PDF Workbench",
+  "extensions": {
+    "colorMeta": {
+      "workbench-blue": {
+        "role": "primary",
+        "displayName": "Workbench Blue",
+        "canonical": "#445DFF",
+        "tonalRamp": [
+          "#10185A",
+          "#1B278B",
+          "#2938BD",
+          "#3549DF",
+          "#445DFF",
+          "#7789FF",
+          "#B4C0FF",
+          "#EDF0FF"
+        ]
+      },
+      "workbench-blue-soft": {
+        "role": "primary-container",
+        "displayName": "Workbench Blue Soft",
+        "canonical": "#EDF0FF",
+        "tonalRamp": [
+          "#10185A",
+          "#1B278B",
+          "#2938BD",
+          "#3549DF",
+          "#445DFF",
+          "#7789FF",
+          "#B4C0FF",
+          "#EDF0FF"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#17191F",
+        "tonalRamp": [
+          "#17191F",
+          "#2C2F37",
+          "#464A54",
+          "#626771",
+          "#858A93",
+          "#ADB0B7",
+          "#D5D6D9",
+          "#F6F6F3"
+        ]
+      },
+      "muted-ink": {
+        "role": "neutral",
+        "displayName": "Muted Ink",
+        "canonical": "#5F646E",
+        "tonalRamp": [
+          "#17191F",
+          "#2C2F37",
+          "#464A54",
+          "#5F646E",
+          "#858A93",
+          "#ADB0B7",
+          "#D5D6D9",
+          "#F6F6F3"
+        ]
+      },
+      "chrome": {
+        "role": "neutral",
+        "displayName": "Workbench Chrome",
+        "canonical": "#111318",
+        "tonalRamp": [
+          "#111318",
+          "#20232A",
+          "#383B44",
+          "#565A64",
+          "#7C8089",
+          "#A7AAB1",
+          "#D3D4D7",
+          "#F5F5F4"
+        ]
+      },
+      "chrome-raised": {
+        "role": "neutral",
+        "displayName": "Raised Chrome",
+        "canonical": "#20232A",
+        "tonalRamp": [
+          "#111318",
+          "#20232A",
+          "#383B44",
+          "#565A64",
+          "#7C8089",
+          "#A7AAB1",
+          "#D3D4D7",
+          "#F5F5F4"
+        ]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Paper",
+        "canonical": "#FFFFFF",
+        "tonalRamp": [
+          "#171816",
+          "#30312E",
+          "#4D4E4A",
+          "#6E6F6A",
+          "#969792",
+          "#BFC0BC",
+          "#E4E4E1",
+          "#FFFFFF"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Quiet Surface",
+        "canonical": "#F6F6F3",
+        "tonalRamp": [
+          "#171816",
+          "#30312E",
+          "#4D4E4A",
+          "#6E6F6A",
+          "#969792",
+          "#BFC0BC",
+          "#E4E4E1",
+          "#F6F6F3"
+        ]
+      },
+      "canvas": {
+        "role": "neutral",
+        "displayName": "Canvas",
+        "canonical": "#ECECEA",
+        "tonalRamp": [
+          "#171816",
+          "#30312E",
+          "#4D4E4A",
+          "#6E6F6A",
+          "#969792",
+          "#BFC0BC",
+          "#D7D8D4",
+          "#ECECEA"
+        ]
+      },
+      "border": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "#D7D8DC",
+        "tonalRamp": [
+          "#17191F",
+          "#2C2F37",
+          "#464A54",
+          "#626771",
+          "#858A93",
+          "#ADB0B7",
+          "#D7D8DC",
+          "#F6F6F3"
+        ]
+      },
+      "success": {
+        "role": "success",
+        "displayName": "Verified Green",
+        "canonical": "#13784C",
+        "tonalRamp": [
+          "#062A1A",
+          "#0A432A",
+          "#0E5B39",
+          "#13784C",
+          "#249765",
+          "#58B88B",
+          "#A3DDC1",
+          "#ECF9F2"
+        ]
+      },
+      "warning": {
+        "role": "warning",
+        "displayName": "Caution Ochre",
+        "canonical": "#8A5400",
+        "tonalRamp": [
+          "#321D00",
+          "#513000",
+          "#6D4200",
+          "#8A5400",
+          "#AD6C0C",
+          "#D7973F",
+          "#F1C98C",
+          "#FFF4DF"
+        ]
+      },
+      "danger": {
+        "role": "danger",
+        "displayName": "Destructive Red",
+        "canonical": "#A92F2A",
+        "tonalRamp": [
+          "#3A0B09",
+          "#5C1512",
+          "#81221E",
+          "#A92F2A",
+          "#CC514B",
+          "#E9827D",
+          "#F5B9B5",
+          "#FFF0EF"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Landing statement only."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Major task and analysis headings."
+      },
+      "title": { "displayName": "Title", "purpose": "Panel and task titles." },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Instructional prose and explanations."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Controls, fields, and navigation."
+      },
+      "caption": {
+        "displayName": "Caption",
+        "purpose": "Readable secondary metadata; the minimum UI size."
+      }
+    },
+    "shadows": [
+      {
+        "name": "paper",
+        "value": "0 8px 24px rgba(17, 19, 24, 0.14)",
+        "purpose": "Separates the rendered PDF page from the canvas."
+      },
+      {
+        "name": "interaction-lift",
+        "value": "0 6px 18px rgba(17, 19, 24, 0.12)",
+        "purpose": "Temporary feedback for a directly manipulated large surface."
+      }
+    ],
+    "motion": [
+      {
+        "name": "duration-fast",
+        "value": "120ms",
+        "purpose": "Focus, hover, and pressed feedback."
+      },
+      {
+        "name": "duration-standard",
+        "value": "180ms",
+        "purpose": "State reveals and progress changes."
+      },
+      {
+        "name": "ease-standard",
+        "value": "cubic-bezier(0.2, 0, 0, 1)",
+        "purpose": "Direct product-state transitions without bounce."
+      }
+    ],
+    "breakpoints": [
+      { "name": "compact-desktop", "value": "1100px" },
+      { "name": "review-mode", "value": "900px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The single primary action within a local decision area.",
+      "html": "<button class=\"ds-btn-primary\">Export PDF</button>",
+      "css": ".ds-btn-primary { min-height: 40px; padding: 10px 16px; border: 1px solid #445DFF; border-radius: 8px; background: #445DFF; color: #FFFFFF; font: 650 13px/1.35 system-ui, sans-serif; transition: background 120ms, border-color 120ms; } .ds-btn-primary:hover { background: #3549DF; border-color: #3549DF; } .ds-btn-primary:focus-visible { outline: 2px solid #445DFF; outline-offset: 3px; } .ds-btn-primary:active { background: #2938BD; }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "A familiar bordered control for reversible or supporting actions.",
+      "html": "<button class=\"ds-btn-secondary\">Check engine</button>",
+      "css": ".ds-btn-secondary { min-height: 40px; padding: 10px 14px; border: 1px solid #D7D8DC; border-radius: 8px; background: #FFFFFF; color: #17191F; font: 650 13px/1.35 system-ui, sans-serif; transition: background 120ms, border-color 120ms; } .ds-btn-secondary:hover { background: #F6F6F3; border-color: #ADB0B7; } .ds-btn-secondary:focus-visible { outline: 2px solid #445DFF; outline-offset: 3px; } .ds-btn-secondary:active { background: #ECECEA; }"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "field",
+      "description": "A labeled endpoint or document-edit field with an explicit focus state.",
+      "html": "<label class=\"ds-field-label\">Hosted endpoint<input class=\"ds-field\" value=\"https://pdf.example.com\"></label>",
+      "css": ".ds-field-label { display: grid; gap: 6px; color: #5F646E; font: 650 13px/1.35 system-ui, sans-serif; } .ds-field { min-height: 40px; padding: 10px 12px; border: 1px solid #D7D8DC; border-radius: 8px; background: #FFFFFF; color: #17191F; font: 450 16px/1.4 system-ui, sans-serif; } .ds-field:hover { border-color: #ADB0B7; } .ds-field:focus-visible { outline: 2px solid #445DFF; outline-offset: 2px; border-color: #445DFF; }"
+    },
+    {
+      "name": "Status Chip",
+      "kind": "chip",
+      "refersTo": "status-chip",
+      "description": "A text-and-dot execution or verification state.",
+      "html": "<span class=\"ds-status-chip\"><i></i>Files stay in this browser</span>",
+      "css": ".ds-status-chip { display: inline-flex; gap: 7px; align-items: center; padding: 6px 10px; border: 1px solid #D7D8DC; border-radius: 999px; background: #F6F6F3; color: #5F646E; font: 650 12px/1.4 system-ui, sans-serif; } .ds-status-chip i { width: 7px; height: 7px; border-radius: 50%; background: #13784C; }"
+    },
+    {
+      "name": "Document Drop Surface",
+      "kind": "custom",
+      "refersTo": "work-surface",
+      "description": "The flat, primary first-run surface for opening a document.",
+      "html": "<button class=\"ds-drop\"><span>PDF</span><strong>Drop a PDF here</strong><small>Processed privately in this browser</small></button>",
+      "css": ".ds-drop { display: grid; gap: 8px; width: 100%; min-height: 220px; place-content: center; padding: 24px; border: 1px dashed #ADB0B7; border-radius: 12px; background: #FFFFFF; color: #17191F; text-align: center; transition: background 120ms, border-color 120ms; } .ds-drop span { color: #445DFF; font: 750 13px/1 system-ui, sans-serif; } .ds-drop strong { font: 720 24px/1.2 system-ui, sans-serif; } .ds-drop small { color: #5F646E; font: 550 12px/1.4 system-ui, sans-serif; } .ds-drop:hover { background: #F6F6F3; border-color: #445DFF; } .ds-drop:focus-visible { outline: 2px solid #445DFF; outline-offset: 3px; }"
+    },
+    {
+      "name": "Tool Rail Item",
+      "kind": "nav",
+      "refersTo": "tool-rail-item",
+      "description": "A labeled desktop mode whose active state uses icon and text color without a box, stripe, or decorative marker.",
+      "html": "<button class=\"ds-tool is-active\"><span aria-hidden=\"true\">T</span>Edit</button>",
+      "css": ".ds-tool { display: grid; gap: 5px; min-width: 64px; min-height: 56px; place-items: center; padding: 8px 4px; border: 0; background: transparent; color: #B8BBC4; font: 650 12px/1.2 system-ui, sans-serif; } .ds-tool:hover { background: transparent; color: #FFFFFF; } .ds-tool.is-active { background: transparent; color: #FFFFFF; } .ds-tool.is-active > span:first-child { color: #B4C0FF; } .ds-tool:focus-visible { outline: 2px solid #7789FF; outline-offset: -2px; }"
+    },
+    {
+      "name": "Analysis Ledger",
+      "kind": "card",
+      "refersTo": "analysis-ledger",
+      "description": "A flat status surface that names the file, stages, and execution location.",
+      "html": "<section class=\"ds-ledger\"><small>Browser private</small><h2>Analyzing the PDF</h2><p>resume.pdf</p><progress max=\"4\" value=\"3\"></progress><strong>Classifying digital and scanned pages</strong></section>",
+      "css": ".ds-ledger { display: grid; gap: 12px; width: min(460px, 100%); padding: 24px; border: 1px solid #D7D8DC; border-radius: 12px; background: #FFFFFF; color: #17191F; font-family: system-ui, sans-serif; } .ds-ledger small { color: #5F646E; font: 650 12px/1.4 system-ui, sans-serif; } .ds-ledger h2 { margin: 0; font: 720 24px/1.2 system-ui, sans-serif; } .ds-ledger p { margin: 0; color: #5F646E; font: 450 16px/1.5 system-ui, sans-serif; } .ds-ledger progress { width: 100%; accent-color: #445DFF; } .ds-ledger strong { font: 650 13px/1.35 system-ui, sans-serif; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Quiet Workbench",
+    "overview": "The interface should feel like a well-kept technical bench: the document is the workpiece, controls are close at hand, and every visible element helps inspect, change, verify, or export it. Restraint communicates seriousness. The product earns character through its document evidence, crisp spatial organization, and truthful state language rather than decoration. The landing, analysis, editor, and responsive review state use one visual vocabulary. The system explicitly rejects generic AI/SaaS landing-page grammar, infrastructure-first onboarding, ornamental consumer styling, and display typography inside the workbench.",
+    "keyCharacteristics": [
+      "One neutral field with a dark technical chrome and one blue signal color.",
+      "Fixed, readable product typography from a single system-sans family.",
+      "Flat surfaces separated by tone and one-pixel rules; shadows are rare.",
+      "Browser-private behavior is the default, with advanced routing disclosed on demand.",
+      "Desktop is a precision editor; narrow screens are an intentional review and export surface."
+    ],
+    "rules": [
+      {
+        "name": "The One Signal Rule",
+        "body": "Workbench Blue appears only on primary actions, selection, focus, and active progress. It is never ambient decoration.",
+        "section": "colors"
+      },
+      {
+        "name": "The State Is More Than Color Rule",
+        "body": "Every semantic color is paired with text, an icon, a border, or a state change so meaning survives color-vision differences.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Interface Voice Rule",
+        "body": "Do not introduce a serif, display face, or fluid type scale. Product hierarchy comes from the fixed ramp and no UI text is smaller than the Caption token.",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat at Rest Rule",
+        "body": "Static panels, upload surfaces, and analysis states use borders and tonal layering, not large diffuse shadows or glow effects.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do make opening a PDF the primary first action and place Browser-private routing beside it.",
+      "Do reserve #445DFF for primary actions, active progress, focus, and selection.",
+      "Do use #17191F and #5F646E for readable text on light surfaces and #FFFFFF or an equally legible light token on dark chrome.",
+      "Do keep status language concrete: name the file, current operation, processing location, and recovery action.",
+      "Do make desktop editing and narrow-screen review/export intentional, complete modes rather than broken responsive approximations."
+    ],
+    "donts": [
+      "Don't use generic AI or SaaS landing-page grammar that makes the product look less specific than the engine underneath it.",
+      "Don't put infrastructure-first onboarding ahead of the ordinary task of opening a document.",
+      "Don't make Adobe, Apryse, another paid or closed SDK, or a hosted vendor a required execution path.",
+      "Don't use deceptive privacy language or automatically switch from on-device processing to an upload path.",
+      "Don't use ornamental consumer styling, decorative motion, large diffuse card shadows, radial glows, or display typography inside the workbench.",
+      "Don't use UI text smaller than 0.75rem, hide focus, or rely on color, hover, or pointer precision alone."
+    ]
+  }
+}

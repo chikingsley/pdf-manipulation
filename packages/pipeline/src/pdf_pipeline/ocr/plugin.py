@@ -1,23 +1,22 @@
 from __future__ import annotations
 
 import logging
-import os
 from pathlib import Path
+from time import perf_counter_ns
 from typing import TYPE_CHECKING, Any
-
-# PaddlePaddle 3.3.x CPU inference can hit a oneDNN/PIR conversion crash on PP-OCRv6.
-os.environ.setdefault("PADDLE_PDX_ENABLE_MKLDNN_BYDEFAULT", "0")
 
 from ocrmypdf import hookimpl
 from ocrmypdf.exceptions import MissingDependencyError
+from ocrmypdf.helpers import Resolution
 from ocrmypdf.models.ocr_element import OcrElement
-from ocrmypdf.pluginspec import OcrEngine, OcrOptions, OrientationConfidence
+from ocrmypdf.pluginspec import GhostscriptRasterDevice, OcrEngine, OcrOptions, OrientationConfidence
 from PIL import Image
 
-from pdf_pipeline.ocr.backends import paddle as paddle_backend
 from pdf_pipeline.ocr.backends import rapidocr as rapidocr_backend
-from pdf_pipeline.ocr.constants import DEFAULT_DEVICE, DEFAULT_OCR_VERSION, SUPPORTED_LANGUAGES
+from pdf_pipeline.ocr.constants import SUPPORTED_LANGUAGES
 from pdf_pipeline.ocr.convert import append_jsonl, page_record_to_element
+from pdf_pipeline.ocr.geometry import detect_orientation, estimate_deskew
+from pdf_pipeline.ocr.pdfium_rasterizer import rasterize_pdf_page as _rasterize_pdf_page
 
 if TYPE_CHECKING:
     from pdf_pipeline.ocr.schema import PageRecord
@@ -25,7 +24,36 @@ if TYPE_CHECKING:
 log = logging.getLogger(__name__)
 OCR_ENGINE_NAME = "searchable-pdf-ocr"
 DEFAULT_OCR_BACKEND = "rapidocr"
-OCR_BACKENDS = {"paddle", "rapidocr"}
+OCR_BACKENDS = {"rapidocr"}
+
+
+@hookimpl(tryfirst=True)
+def rasterize_pdf_page(
+    input_file: Path,
+    output_file: Path,
+    raster_device: GhostscriptRasterDevice,
+    raster_dpi: Resolution,
+    pageno: int,
+    page_dpi: Resolution | None,
+    rotation: int | None,
+    filter_vector: bool,  # noqa: FBT001
+    stop_on_soft_error: bool,  # noqa: FBT001
+    options: OcrOptions | None,
+    use_cropbox: bool,  # noqa: FBT001
+) -> Path | None:
+    return _rasterize_pdf_page(
+        input_file=input_file,
+        output_file=output_file,
+        raster_device=raster_device,
+        raster_dpi=raster_dpi,
+        pageno=pageno,
+        page_dpi=page_dpi,
+        rotation=rotation,
+        filter_vector=filter_vector,
+        stop_on_soft_error=stop_on_soft_error,
+        options=options,
+        use_cropbox=use_cropbox,
+    )
 
 
 def _register_ocr_engine_choice(parser: Any) -> None:  # noqa: ANN401
@@ -40,51 +68,29 @@ def _register_ocr_engine_choice(parser: Any) -> None:  # noqa: ANN401
 @hookimpl
 def add_options(parser: Any) -> None:  # noqa: ANN401
     _register_ocr_engine_choice(parser)
-    group = parser.add_argument_group("Searchable PDF OCR", "RapidOCR/PaddleOCR word-box engine options")
+    group = parser.add_argument_group("Searchable PDF OCR", "PP-OCRv6 word-box engine options")
     group.add_argument(
         "--ocr-backend",
         choices=sorted(OCR_BACKENDS),
         default=DEFAULT_OCR_BACKEND,
         help="Word-box OCR backend used by the searchable PDF pipeline.",
     )
-    group.add_argument("--paddle-device", default=DEFAULT_DEVICE, help="PaddleOCR device, e.g. cpu, gpu, gpu:0.")
-    group.add_argument("--paddle-ocr-version", default=DEFAULT_OCR_VERSION, help="PaddleOCR model family.")
-    group.add_argument("--paddle-lang", help="PaddleOCR language override. Defaults to OCRmyPDF -l first language.")
-    group.add_argument("--paddle-det-model-name", help="PaddleOCR text detection model name.")
-    group.add_argument("--paddle-rec-model-name", help="PaddleOCR text recognition model name.")
-    group.add_argument("--paddle-det-model-dir", help="Local text detection model directory.")
-    group.add_argument("--paddle-rec-model-dir", help="Local text recognition model directory.")
     group.add_argument(
-        "--paddle-engine",
-        choices=("paddle", "paddle_static", "paddle_dynamic", "onnxruntime"),
-        help="PaddleX inference engine.",
+        "--rapidocr-engine",
+        choices=tuple(rapidocr_backend.ENGINE_TYPES),
+        default="onnxruntime",
+        help="Inference runtime for the PP-OCR detector and recognizer.",
     )
-    group.add_argument("--paddle-enable-hpi", action="store_true", help="Enable PaddleX high-performance inference.")
+    group.add_argument("--word-box-jsonl", help="Append page-level PP-OCR word and line records to this JSONL.")
     group.add_argument(
-        "--paddle-use-tensorrt", action="store_true", help="Use Paddle Inference TensorRT when available."
-    )
-    group.add_argument("--paddle-precision", choices=("fp32", "fp16"), default="fp32", help="TensorRT precision.")
-    group.add_argument("--paddle-cpu-threads", type=int, help="PaddleOCR CPU inference threads.")
-    group.add_argument("--paddle-rec-batch-size", type=int, help="PaddleOCR recognition batch size.")
-    group.add_argument("--paddle-debug-jsonl", help="Append page-level word/line OCR records to this JSONL.")
-    group.add_argument(
-        "--paddle-enable-orientation",
-        action="store_true",
-        help="Enable PaddleOCR document orientation and textline orientation modules.",
-    )
-    group.add_argument(
-        "--paddle-enable-unwarping",
-        action="store_true",
-        help="Enable PaddleOCR document image unwarping. Disabled by default so boxes map to the source raster.",
+        "--ocr-timing-jsonl",
+        help="Append internal per-page inference intervals for benchmark accounting.",
     )
 
 
 @hookimpl
 def check_options(options: OcrOptions) -> None:
     backend = _ocr_backend(options)
-    if backend == "paddle" and paddle_backend.available() is False:
-        message = "PaddleOCR is unavailable. Install project dependencies with uv sync."
-        raise MissingDependencyError(message)
     if backend == "rapidocr" and rapidocr_backend.available() is False:
         message = "RapidOCR is unavailable. Install project dependencies with uv sync."
         raise MissingDependencyError(message)
@@ -93,15 +99,12 @@ def check_options(options: OcrOptions) -> None:
 class SearchablePdfOcrEngine(OcrEngine):
     @staticmethod
     def version() -> str:
-        return paddle_backend.version()
+        return rapidocr_backend.version()
 
     @staticmethod
     def creator_tag(options: Any) -> str:  # noqa: ANN401
-        if _ocr_backend(options) == "rapidocr":
-            return f"RapidOCR {rapidocr_backend.version()}"
-        version = SearchablePdfOcrEngine.version()
-        family = getattr(options, "paddle_ocr_version", DEFAULT_OCR_VERSION)
-        return f"PaddleOCR {version} ({family})"
+        del options
+        return f"RapidOCR {rapidocr_backend.version()} (PP-OCRv6 word boxes)"
 
     def __str__(self) -> str:
         return f"Searchable PDF OCR ({DEFAULT_OCR_BACKEND})"
@@ -111,12 +114,14 @@ class SearchablePdfOcrEngine(OcrEngine):
         return set(SUPPORTED_LANGUAGES)
 
     @staticmethod
-    def get_orientation(input_file: Path, options: Any) -> OrientationConfidence:  # noqa: ARG004, ANN401
-        return OrientationConfidence(angle=0, confidence=0.0)
+    def get_orientation(input_file: Path, options: Any) -> OrientationConfidence:  # noqa: ANN401
+        engine = rapidocr_backend.orientation_engine(options)
+        angle, confidence = detect_orientation(input_file, engine)
+        return OrientationConfidence(angle=angle, confidence=confidence)
 
     @staticmethod
     def get_deskew(input_file: Path, options: Any) -> float:  # noqa: ARG004, ANN401
-        return 0.0
+        return estimate_deskew(input_file)
 
     @staticmethod
     def supports_generate_ocr() -> bool:
@@ -127,6 +132,7 @@ class SearchablePdfOcrEngine(OcrEngine):
         with Image.open(input_file) as image:
             width, height = image.size
             dpi_value = _image_dpi(image.info.get("dpi"), getattr(options, "image_dpi", None))
+        started_ns = perf_counter_ns()
         record = _recognize_page(
             input_file=input_file,
             options=options,
@@ -136,9 +142,23 @@ class SearchablePdfOcrEngine(OcrEngine):
             height=height,
             dpi=float(dpi_value),
         )
-        debug_jsonl = getattr(options, "paddle_debug_jsonl", None)
+        finished_ns = perf_counter_ns()
+        debug_jsonl = getattr(options, "word_box_jsonl", None)
         if debug_jsonl:
             append_jsonl(Path(debug_jsonl), record.model_dump(mode="json"))
+        timing_jsonl = getattr(options, "ocr_timing_jsonl", None)
+        if timing_jsonl:
+            append_jsonl(
+                Path(timing_jsonl),
+                {
+                    "finishedNs": finished_ns,
+                    "pageNumber": page_number + 1,
+                    "startedNs": started_ns,
+                },
+            )
+        progress_callback = getattr(options, "ocr_progress_callback", None)
+        if callable(progress_callback):
+            progress_callback(record)
         return page_record_to_element(record), record.plain_text
 
     @staticmethod
@@ -149,7 +169,7 @@ class SearchablePdfOcrEngine(OcrEngine):
         options: OcrOptions,
     ) -> None:
         del input_file, output_hocr, output_text, options
-        raise NotImplementedError("PaddleOCR uses OCRmyPDF's generate_ocr() API.")
+        raise NotImplementedError("RapidOCR uses OCRmyPDF's generate_ocr() API.")
 
     @staticmethod
     def generate_pdf(
@@ -159,7 +179,7 @@ class SearchablePdfOcrEngine(OcrEngine):
         options: OcrOptions,
     ) -> None:
         del input_file, output_pdf, output_text, options
-        raise NotImplementedError("PaddleOCR uses OCRmyPDF's generate_ocr() API.")
+        raise NotImplementedError("RapidOCR uses OCRmyPDF's generate_ocr() API.")
 
 
 def _recognize_page(
@@ -172,18 +192,7 @@ def _recognize_page(
     height: int,
     dpi: float,
 ) -> PageRecord:
-    backend = _ocr_backend(options)
-    if backend == "rapidocr":
-        return rapidocr_backend.recognize_page(
-            input_file=input_file,
-            options=options,
-            source_pdf=source_pdf,
-            page_number=page_number,
-            width=width,
-            height=height,
-            dpi=dpi,
-        )
-    return paddle_backend.recognize_page(
+    return rapidocr_backend.recognize_page(
         input_file=input_file,
         options=options,
         source_pdf=source_pdf,

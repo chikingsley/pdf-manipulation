@@ -1,0 +1,11 @@
+.git
+.gitignore
+.venv
+**/__pycache__
+**/*.pyc
+node_modules
+outputs
+runs
+packages/*/tests
+packages/*/.pytest_cache
+packages/*/.ruff_cache

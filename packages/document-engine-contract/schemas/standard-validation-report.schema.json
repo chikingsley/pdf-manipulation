@@ -1,0 +1,142 @@
+{
+	"$id": "https://pdf-workbench.dev/schemas/0.9.0/standard-validation-report.schema.json",
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"type": "object",
+	"properties": {
+		"compliant": {
+			"type": "boolean"
+		},
+		"durationMs": {
+			"type": "number",
+			"minimum": 0
+		},
+		"failedChecks": {
+			"type": "integer",
+			"minimum": 0,
+			"maximum": 9007199254740991
+		},
+		"failedRules": {
+			"type": "integer",
+			"minimum": 0,
+			"maximum": 9007199254740991
+		},
+		"failures": {
+			"type": "array",
+			"items": {
+				"type": "object",
+				"properties": {
+					"clause": {
+						"type": "string"
+					},
+					"description": {
+						"type": "string"
+					},
+					"examples": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"context": {
+									"type": "string"
+								},
+								"message": {
+									"type": "string"
+								}
+							},
+							"required": ["context", "message"],
+							"additionalProperties": false
+						}
+					},
+					"failedChecks": {
+						"type": "integer",
+						"minimum": 0,
+						"maximum": 9007199254740991
+					},
+					"specification": {
+						"type": "string"
+					},
+					"testNumber": {
+						"type": "integer",
+						"minimum": 0,
+						"maximum": 9007199254740991
+					}
+				},
+				"required": [
+					"clause",
+					"description",
+					"examples",
+					"failedChecks",
+					"specification",
+					"testNumber"
+				],
+				"additionalProperties": false
+			}
+		},
+		"passedChecks": {
+			"type": "integer",
+			"minimum": 0,
+			"maximum": 9007199254740991
+		},
+		"passedRules": {
+			"type": "integer",
+			"minimum": 0,
+			"maximum": 9007199254740991
+		},
+		"profile": {
+			"type": "string",
+			"enum": [
+				"pdfa-1b",
+				"pdfa-2b",
+				"pdfa-2u",
+				"pdfa-3b",
+				"pdfa-3u",
+				"pdfa-4",
+				"pdfua-1",
+				"pdfua-2"
+			]
+		},
+		"profileName": {
+			"type": "string",
+			"minLength": 1
+		},
+		"sourceSha256": {
+			"type": "string",
+			"pattern": "^[a-f0-9]{64}$"
+		},
+		"statement": {
+			"type": "string",
+			"minLength": 1
+		},
+		"validator": {
+			"type": "object",
+			"properties": {
+				"name": {
+					"type": "string",
+					"const": "veraPDF"
+				},
+				"version": {
+					"type": "string",
+					"minLength": 1
+				}
+			},
+			"required": ["name", "version"],
+			"additionalProperties": false
+		}
+	},
+	"required": [
+		"compliant",
+		"durationMs",
+		"failedChecks",
+		"failedRules",
+		"failures",
+		"passedChecks",
+		"passedRules",
+		"profile",
+		"profileName",
+		"sourceSha256",
+		"statement",
+		"validator"
+	],
+	"additionalProperties": false,
+	"title": "PDF Workbench standard-validation-report contract"
+}

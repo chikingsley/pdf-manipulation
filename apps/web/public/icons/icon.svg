@@ -1,0 +1,8 @@
+<svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+  <title>PDF Workbench</title>
+  <rect fill="#445dff" height="512" rx="112" width="512" />
+  <path
+    d="M168 112h106c92 0 142 42 142 121 0 81-56 127-151 127h-32v40h-65V112Zm65 61v126h37c51 0 78-21 78-64 0-42-26-62-76-62h-39Z"
+    fill="#fff"
+  />
+</svg>

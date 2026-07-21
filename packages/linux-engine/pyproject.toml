@@ -1,0 +1,29 @@
+[build-system]
+requires = ["uv_build>=0.11.24,<0.12.0"]
+build-backend = "uv_build"
+
+[project]
+name = "pdf-linux-engine"
+version = "0.9.0"
+description = "Backend-neutral Linux document-engine service for PDF Workbench."
+readme = "README.md"
+requires-python = ">=3.12"
+license = "AGPL-3.0-or-later"
+authors = [
+    { name = "chikingsley", email = "cheez2012@gmail.com" },
+]
+dependencies = [
+    "defusedxml>=0.7.1",
+    "fonttools>=4.63.0",
+    "pdf-pipeline[openvino]",
+    "pikepdf>=10.9.1",
+    "pymupdf>=1.28.0",
+    "pypdfium2>=5.10.1",
+    "uharfbuzz>=0.55.0",
+]
+
+[project.scripts]
+pdf-linux-engine = "pdf_linux_engine.cli:main"
+
+[tool.uv.sources]
+pdf-pipeline = { workspace = true }

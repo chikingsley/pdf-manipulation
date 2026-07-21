@@ -1,9 +1,12 @@
 from __future__ import annotations
 
+import hashlib
+from io import BytesIO
 from pathlib import Path
 
 import fitz
 from pdf_pipeline.ocr.rebuild import load_page_records, rebuild_pdf, sort_page_records_jsonl
+from PIL import Image
 
 
 def test_rebuild_pdf_inserts_hidden_text(tmp_path: Path) -> None:
@@ -11,10 +14,14 @@ def test_rebuild_pdf_inserts_hidden_text(tmp_path: Path) -> None:
     words_jsonl = tmp_path / "words.jsonl"
     output_pdf = tmp_path / "output.pdf"
 
+    image_bytes = BytesIO()
+    Image.new("RGB", (200, 100), "white").save(image_bytes, format="PNG")
     with fitz.open() as document:
         page = document.new_page(width=200, height=100)
-        page.insert_text((10, 20), "scan placeholder", fontsize=10)
+        page.insert_image(page.rect, stream=image_bytes.getvalue())
         document.save(input_pdf)
+    with fitz.open(input_pdf) as document:
+        source_image_sha256 = hashlib.sha256(document.xref_stream_raw(document[0].get_images()[0][0])).hexdigest()
 
     words_jsonl.write_text(
         (
@@ -33,6 +40,8 @@ def test_rebuild_pdf_inserts_hidden_text(tmp_path: Path) -> None:
     assert boxes == 2
     with fitz.open(output_pdf) as document:
         assert "hidden" in document[0].get_text()
+        output_image_sha256 = hashlib.sha256(document.xref_stream_raw(document[0].get_images()[0][0])).hexdigest()
+    assert output_image_sha256 == source_image_sha256
 
 
 def test_sort_page_records_jsonl_orders_by_page(tmp_path: Path) -> None:

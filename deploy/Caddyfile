@@ -1,0 +1,48 @@
+{
+	admin off
+	auto_https off
+	persist_config off
+}
+
+:8080 {
+	encode zstd gzip
+
+	header {
+		Cross-Origin-Embedder-Policy "require-corp"
+		Cross-Origin-Opener-Policy "same-origin"
+		Referrer-Policy "no-referrer"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		-Server
+	}
+
+	@service_worker path /sw.js /sw-v2.js
+	header @service_worker Cache-Control "no-cache, no-store, must-revalidate"
+
+	@artifact_url {
+		method POST
+		path_regexp artifact ^/linux-engine/v1/documents/([^/]+)/artifact-url$
+	}
+	handle @artifact_url {
+		header Cache-Control "private, no-store"
+		header Content-Type "application/json; charset=utf-8"
+		respond `{"url":"/linux-engine/v1/documents/{re.artifact.1}/pdf"}` 200
+	}
+
+	handle_path /linux-engine/* {
+		reverse_proxy linux-engine:8766 {
+			flush_interval -1
+			transport http {
+				read_timeout 10m
+				response_header_timeout 10m
+				write_timeout 10m
+			}
+		}
+	}
+
+	handle {
+		root * /srv
+		try_files {path} /index.html
+		file_server
+	}
+}

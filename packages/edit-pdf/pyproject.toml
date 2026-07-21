@@ -8,13 +8,13 @@ version = "0.1.0"
 description = "Edit digital PDFs in their own embedded fonts (Acrobat Edit-PDF analog)."
 readme = "README.md"
 requires-python = ">=3.12"
-license = "MPL-2.0"
+license = "AGPL-3.0-or-later"
 authors = [
     { name = "chikingsley", email = "cheez2012@gmail.com" },
 ]
 dependencies = [
     "fonttools>=4.63.0",
-    "pymupdf>=1.27.2.3",
+    "pymupdf>=1.28.0",
 ]
 
 [project.scripts]

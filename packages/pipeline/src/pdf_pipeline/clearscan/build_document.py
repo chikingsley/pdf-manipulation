@@ -51,9 +51,13 @@ def main() -> None:
     total_drawn = total_hidden = 0
     for index, record in enumerate(records, start=1):
         drawn, hidden = cs.add_page(
-            out, record, pdf,
-            dpi=round(float(record["dpi"])), text_font=args.text_font,
-            dilate_px=args.dilate_px, composite=not args.no_composite,
+            out,
+            record,
+            pdf,
+            dpi=round(float(record["dpi"])),
+            text_font=args.text_font,
+            dilate_px=args.dilate_px,
+            composite=not args.no_composite,
         )
         page_map[int(record["page_number"])] = index
         total_drawn += drawn

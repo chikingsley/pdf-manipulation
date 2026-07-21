@@ -79,7 +79,7 @@ def page_record_to_element(record: PageRecord) -> OcrElement:
             OcrElement(
                 ocr_class=OcrClass.WORD,
                 bbox=to_ocr_bbox(word.bbox),
-                text=word.corrected_text or word.text,
+                text=word.corrected_text if word.corrected_text is not None else word.text,
                 confidence=word.confidence,
             )
             for word in line.words

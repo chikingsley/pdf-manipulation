@@ -1,0 +1,77 @@
+{
+  "version": 2,
+  "cases": [
+    {
+      "id": "controlled-digital",
+      "description": "One-page Helvetica fixture with deterministic embedded text objects.",
+      "input": "experiments/fixtures/control/control_source.pdf",
+      "expectedLane": "digital",
+      "expectedPages": 1,
+      "directEdit": { "page": 1, "find": "2026", "replace": "2027" },
+      "required": true
+    },
+    {
+      "id": "legacy-word-resume",
+      "description": "Legacy two-page Word-generated digital PDF with nested/form text objects and embedded Franklin Gothic.",
+      "input": "/home/simon/github/jobkit/job-search/archive/old-resumes/Chibuzor Ejimofor - Resume.pdf",
+      "expectedLane": "digital",
+      "expectedPages": 2,
+      "directEdit": { "page": 1, "find": "2018", "replace": "2019" },
+      "required": false
+    },
+    {
+      "id": "modern-resume",
+      "description": "Current two-page Pandoc/WeasyPrint digital PDF with embedded Liberation Sans regular, bold, and italic fonts.",
+      "input": "/home/simon/github/jobkit/job-search/resumes/pdfs/Chibuzor Ejimofor - Resume.pdf",
+      "expectedLane": "digital",
+      "expectedPages": 2,
+      "directEdit": { "page": 1, "find": "2018", "replace": "2028" },
+      "required": false
+    },
+    {
+      "id": "controlled-scan",
+      "description": "One-page 300 DPI full-page raster with no source text layer.",
+      "input": "experiments/fixtures/control/control_scan.pdf",
+      "expectedLane": "scan",
+      "expectedPages": 1,
+      "ocrContains": "CLEARSCAN EDIT TEST 2026",
+      "ocrPage": 1,
+      "ocrSidecar": "apps/web/tests/corpus/control-scan.words.json",
+      "ocrBenchmark": {
+        "languages": ["eng"],
+        "pages": [1],
+        "expectedContains": "CLEARSCAN EDIT TEST 2026",
+        "expectedText": "CLEARSCAN EDIT TEST 2026\nThe edit target is the final digit.",
+        "expectedPage": 1
+      },
+      "required": true
+    },
+    {
+      "id": "real-persian-scan",
+      "description": "Ten-page real scan; page 7 has PP-OCRv6 English and Persian word boxes, including one zero-height artifact.",
+      "input": "runs/dli-persian/units-01-05-listening/triage-pages-1-10/input/Units 01-05 Listening.pages-1-10.pdf",
+      "expectedLane": "scan",
+      "expectedPages": 10,
+      "ocrContains": "همكاری",
+      "ocrPage": 7,
+      "ocrSidecar": "runs/dli-persian/units-01-05-listening/triage-pages-1-10/compare-page7/rapidocr/Units 01-05 Listening.pages-1-10.words.jsonl",
+      "ocrBenchmark": {
+        "languages": ["fas"],
+        "pages": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+        "expectedContains": "همكاری",
+        "expectedPage": 7
+      },
+      "required": false
+    },
+    {
+      "id": "ocrmypdf-interoperability",
+      "description": "Existing searchable output used to verify reading of glyphless Unicode text from another writer.",
+      "input": "runs/dli-persian/units-01-05-listening/triage-pages-1-10/compare-page7/paddle/Units 01-05 Listening.pages-1-10.searchable.pdf",
+      "expectedLane": "scan",
+      "expectedPages": 10,
+      "extractPage": 7,
+      "extractContains": "همكاری",
+      "required": false
+    }
+  ]
+}

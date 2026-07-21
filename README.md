@@ -1,32 +1,76 @@
 # PDF Manipulation
 
-A `uv` workspace for a PDF-manipulation pipeline: OCR scanned PDFs into searchable PDFs, rebuild them as faithful ClearScan-style searchable text layers, and edit digital PDFs in their own embedded fonts.
+A local-first PDF workbench with two implementations: an on-device browser engine and a Python Linux engine. The Linux engine is the unrestricted reference-quality implementation and can run on the user's machine or behind a hosted service. The product direction covers digital text editing, scan/OCR repair, and the ordinary PDF toolbox without a required paid SDK.
 
-The OCR step (documented in detail below) is built on OCRmyPDF's writer/raster pipeline, with local word-box OCR backends, review overlays, Mistral content extraction, and optional text reconciliation.
+The existing OCR pipeline is built on OCRmyPDF's writer/raster pipeline, with local word-box OCR backends, review overlays, optional content sidecars, and text reconciliation.
+
+The browser engine also includes qualified on-device English OCR through PaddleOCR.js and ONNX Runtime WebAssembly. It runs in a dedicated worker, caches integrity-pinned models, works offline after caching, and preserves scan pixels while appending searchable text. Browser line geometry and measured resource limits remain visible; Linux is recommended when real word boxes, Persian/Arabic, or reference-quality repair is required.
+
+## Product direction
+
+- [`ROADMAP.md`](ROADMAP.md): active end-to-end GitHub-style tasks, acceptance gates, and current milestone.
+- [`docs/architecture.md`](docs/architecture.md): canonical engine boundaries, execution profiles, and deployment architecture.
+- [`CHANGELOG.md`](CHANGELOG.md): completed capabilities, regressions, and links to their reproducible evidence.
+- [`docs/ocr-decisions.md`](docs/ocr-decisions.md): current OCR-specific choices.
+- [`docs/archive/`](docs/archive/): dated research, experiments, and milestone records.
 
 ## Repository layout
 
-This repo is a `uv` workspace — a PDF-manipulation pipeline:
+This repo contains the product UI plus a `uv` workspace for Linux processing:
 
-- `packages/pipeline/` — `pdf-pipeline`: OCR → searchable PDF (`pdf_pipeline.ocr`, CLI `searchable-pdf-ocr`) and the faithful ClearScan text-layer rebuild (`pdf_pipeline.clearscan`, CLIs `clearscan-page` / `clearscan-build` / `clearscan-toc` / `clearscan-verify`). Recipes: `packages/pipeline/recipes.md`.
-- `packages/edit-pdf/` — `edit-pdf`: edit digital PDFs in their own embedded fonts (CLI `edit-pdf`).
-- `experiments/` — scratch: prototypes (the dedup-font `rebuild_page.py`, early proofs), running logs, and gitignored data (`artifacts`/`cache`/`fixtures`/`repos`/`reports`).
-- `runs/` — OCR run outputs. `docs/` — design notes.
+- `apps/web/src/engine/`: the actual browser-engine implementation; `apps/web/` also contains the React/Vite UI around it.
+- `packages/document-engine-contract/`: shared TypeScript adapter surface and generated JSON Schemas for engine capabilities, document operations, jobs, progress events, warnings, and artifacts.
+- `packages/linux-engine/`: Python facade with one durable service plus in-process, CLI, and HTTP/job adapters. It exposes inspection, rendering, digital text reflow, scan classification and repair, the page/content toolbox, forms, encrypted-document handling, signed-revision safeguards, tagged-PDF repair, optional standards validation, and export.
+- `packages/pipeline/`: `pdf-pipeline`: OCR → searchable PDF (`pdf_pipeline.ocr`, CLI `searchable-pdf-ocr`) and the faithful ClearScan text-layer rebuild (`pdf_pipeline.clearscan`, CLIs `clearscan-page` / `clearscan-build` / `clearscan-toc` / `clearscan-verify`). Recipes: `packages/pipeline/recipes.md`.
+- `packages/edit-pdf/`: Linux digital-layout and reflow module using the approved open-source PyMuPDF/AGPL path.
+- `experiments/`: runnable prototypes and deterministic fixture tools; historical logs live in `docs/archive/`.
+- `runs/` and `outputs/`: generated OCR/editor results and proof artifacts.
 
 The commands below run from the repo root via the shared `uv` workspace env. The rest of this README documents the OCR (step 1) CLI.
 
+## Milestone 0 quickstart
+
+Start the loopback Linux engine and the Vite frontend in separate terminals:
+
+```bash
+uv run pdf-linux-engine serve --host 127.0.0.1 --port 8766
+bun run dev
+```
+
+The frontend offers browser, local Linux, and hosted Linux profiles. Local Linux accepts only a loopback endpoint. A hosted endpoint cannot receive PDF bytes until the user explicitly approves the upload.
+
+## Self-hosted deployment
+
+The production self-hosted profile runs the static browser application and the same Python Linux engine as two persistent Docker services. Only the web gateway binds to the host, on loopback port `8788`; the Linux engine remains private on the Compose network. The gateway serves the application, applies the cross-origin isolation headers required by PDFium/ONNX workers, and proxies `/linux-engine/` to the hosted-service adapter.
+
+```bash
+docker compose up --build --detach
+curl --fail http://127.0.0.1:8788/
+curl --fail http://127.0.0.1:8788/linux-engine/health
+```
+
+The current public dogfood deployment maps `https://pdf.peacockery.studio` through the existing Cloudflare Tunnel to `http://127.0.0.1:8788`. It has no Cloudflare Access login. Browser-private operations stay on the visitor's device; selecting Hosted Linux still requires explicit upload consent before PDF bytes are sent.
+
+PDF/A and PDF/UA validation is advertised only when a veraPDF CLI is available on `PATH` or through `VERAPDF_PATH`. Validation is read-only. PDF/A conversion requires a separate explicit workflow because the measured conversion path can remove forms, signatures, and tags.
+
+Run the same corpus operation against every enabled backend and write the comparison report under `outputs/corpus-audit/`:
+
+```bash
+bun run corpus
+```
+
 ## Active Stack
 
-- **PDF writer:** OCRmyPDF 17 `generate_ocr()` / `OcrElement` creates the hidden text layer.
-- **Default locator/recognizer:** RapidOCR ONNX provides the first-pass local OCR boxes and text.
-- **Fallback locator/recognizer:** PaddleOCR / PaddleX stays available for documents where it beats RapidOCR.
+- **PDF writer:** OCRmyPDF 17 creates text-only OCR Form XObjects. The production writer grafts them onto the original PDF without recompressing its encoded scan image streams.
+- **Locator/recognizer:** RapidOCR 3.9+ runs explicit PP-OCR models and returns word boxes. The standalone CLI defaults to ONNX Runtime, the Linux service defaults to OpenVINO CPU, and an explicit measured Paddle GPU profile is available. Arabic-script requests retain the PP-OCRv6 detector and use the Arabic PP-OCRv5 mobile recognizer.
+- **Removed integration:** The separate PaddleOCR/PaddleX application stack and its unresolved `aistudio-sdk` dependency are no longer installed or selectable. This is distinct from RapidOCR's licensed Paddle inference runtime. Historical results remain in `docs/archive/`.
 - **Content sidecar:** Mistral OCR Markdown.
 - **Layout review sidecar:** Surya `results.json` overlays through `review-surya`.
-- **Correction pass:** Superwhisper/Sonnet reconciliation edits word JSONL while keeping box coordinates fixed.
+- **Correction pass:** Local JSONL correction or optional Superwhisper/Sonnet reconciliation changes canonical text while keeping box coordinates fixed.
 
 No Tesseract path is used.
 
-The project license is MPL-2.0 because this started as an MPL-licensed OCRmyPDF plugin fork. Keep `LICENSE` with source distributions and keep MPL notices intact.
+The project is `AGPL-3.0-or-later`. The inherited pipeline remains available under `MPL-2.0 OR AGPL-3.0-or-later`, preserving its MPL provenance instead of pretending it was newly authored. Third-party libraries, models, and assets keep their own licenses. Run `bun run licenses` for the REUSE source check plus the installed dependency and binary-asset gate; see [`licenses/README.md`](licenses/README.md) for the generated inventories and override policy.
 
 ## Model Roles
 
@@ -46,8 +90,7 @@ Run the whole workflow into one output directory:
 ```bash
 uv run searchable-pdf-ocr pipeline input.pdf runs/input \
   --ocr-backend rapidocr \
-  --pages 1-10 \
-  --device cpu
+  --pages 1-10
 ```
 
 The pipeline writes:
@@ -75,9 +118,6 @@ Use `--font-file /home/simon/.local/share/fonts/NotoNaskhArabic.ttf` when rebuil
 
 ```bash
 --ocr-backend rapidocr
---ocr-backend paddle
---device cpu
---device gpu:0
 --language eng
 --language ara
 --pages 1-10
@@ -86,11 +126,6 @@ Use `--font-file /home/simon/.local/share/fonts/NotoNaskhArabic.ttf` when rebuil
 --skip-text
 --deskew
 --rotate-pages
---det-model-name PP-OCRv6_medium_det
---rec-model-name PP-OCRv6_medium_rec
---engine onnxruntime
---enable-hpi
---rec-batch-size 8
 --words-jsonl runs/doc.words.jsonl
 ```
 
@@ -111,24 +146,21 @@ uv run searchable-pdf-ocr pipeline input.pdf runs/input-fa \
   --preview-page 7
 ```
 
-Use the Paddle fallback when RapidOCR placement or recognition is worse on a fixture:
+Arabic-script requests select the configured RapidOCR recognizer automatically:
 
 ```bash
-uv run searchable-pdf-ocr pipeline input.pdf runs/input-fa-paddle \
-  --ocr-backend paddle \
+uv run searchable-pdf-ocr pipeline input.pdf runs/input-fa-rapidocr \
+  --ocr-backend rapidocr \
   --language fas \
-  --ocr-version PP-OCRv5 \
-  --rec-model-name arabic_PP-OCRv5_mobile_rec \
-  --engine onnxruntime \
   --force-ocr
 ```
 
-For Paddle Arabic-script runs, the current local model pairing is:
+The current Arabic-script model pairing is:
 
-- Detector: `PP-OCRv6_medium_det_onnx`
-- Recognizer: `arabic_PP-OCRv5_mobile_rec_onnx`
-- Engine: `onnxruntime`
-- Device: `cpu`
+- Detector: PP-OCRv6 small
+- Recognizer: Arabic PP-OCRv5 mobile
+- Standalone CLI default: ONNX Runtime
+- Linux service default: OpenVINO CPU
 
 ## Review Commands
 
@@ -143,14 +175,11 @@ uv run searchable-pdf-ocr review-bboxes input.pdf \
   --preview-page 7
 ```
 
-Compare RapidOCR and Paddle in one folder:
+Run the backend report and review artifacts in one folder:
 
 ```bash
 uv run searchable-pdf-ocr compare-backends input.pdf runs/input-fa/compare-page7 \
   --language fas \
-  --ocr-version PP-OCRv5 \
-  --rec-model-name arabic_PP-OCRv5_mobile_rec \
-  --engine onnxruntime \
   --force-ocr \
   --jobs 1 \
   --pages 7 \
@@ -192,7 +221,7 @@ uv run searchable-pdf-ocr review-surya input.pdf runs/surya/results.json \
   --preview-page 7
 ```
 
-Chandra and dots.mocr experiments are archived in [docs/ocr-backend-experiments.md](docs/ocr-backend-experiments.md). Active code uses RapidOCR, Paddle, Surya review, Mistral, and OCRmyPDF.
+PaddleOCR/PaddleX, Chandra, and dots.mocr experiments are archived in [the June 2026 OCR research record](docs/archive/research/ocr-backend-experiments-2026-06.md). Active code uses RapidOCR, Surya review, Mistral, and OCRmyPDF.
 
 ## Reconcile
 
@@ -224,9 +253,8 @@ PDF
   -> OCRmyPDF raster page
   -> selected word-box backend
        -> RapidOCR return_word_box=True
-       -> PaddleOCR predict(return_word_box=True)
   -> PAGE/LINE/WORD OcrElement tree
-  -> OCRmyPDF searchable PDF
+  -> text-only OCR Form XObjects grafted onto the original PDF
   -> optional word JSONL
   -> optional sidecar content
        -> Mistral OCR Markdown
@@ -237,11 +265,11 @@ PDF
 
 ## Runtime Notes
 
-The CLI bypasses OCRmyPDF's built-in Tesseract binary probe while keeping OCRmyPDF's normal PDF pipeline. CPU PP-OCRv6 also sets `PADDLE_PDX_ENABLE_MKLDNN_BYDEFAULT=0`, because current PaddlePaddle CPU inference can hit a oneDNN/PIR crash with PP-OCRv6.
+The CLI bypasses OCRmyPDF's built-in Tesseract binary probe while keeping OCRmyPDF's page-selection and raster stages. `--rapidocr-engine` selects only an explicitly supported RapidOCR model/runtime route. Unsupported routes stop before work begins; the engine never silently substitutes another runtime.
 
 The one-shot OCRmyPDF path is validated on scanned/image PDFs. Vector-only synthetic PDFs currently hit an OCRmyPDF 17 zero-DPI renderer edge case in the modern `generate_ocr()` path; for those, use `rebuild` from generated word JSONL or rasterize first.
 
-Acceleration flags are exposed through the CLI, but the installed environment must provide the matching backend. Use `paddlepaddle-gpu` from a CUDA-specific PaddlePaddle index for GPU execution, and install PaddleX HPI / Paddle2ONNX / ONNX Runtime before using `--enable-hpi` or `--engine onnxruntime`.
+ONNX Runtime CPU, OpenVINO CPU, Paddle GPU, MNN, and Torch profiles have complete-document measurements in [`outputs/milestone-3/ocr-benchmark/report.json`](outputs/milestone-3/ocr-benchmark/report.json). Paddle GPU was fastest across the complete English and Persian cases. OpenVINO is the Linux service default because it is complete, CPU-only, and geometry-equivalent to ONNX and Paddle. RapidOCR 3.9.1 publishes no TensorRT route for the selected PP-OCRv6 model combinations, so TensorRT is reported as unsupported.
 
 ## Development
 

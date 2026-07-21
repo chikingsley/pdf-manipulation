@@ -134,7 +134,7 @@ dmypy.json
 test_*.pdf
 *.tmp
 
-# PaddleOCR model cache
+# Legacy PaddleOCR experiment cache
 inference/
 
 # Local OCR test artifacts
@@ -145,6 +145,7 @@ vendor_src/
 
 # Local tooling/runtime artifacts
 .claude/
+node_modules/
 result
 jail*
 

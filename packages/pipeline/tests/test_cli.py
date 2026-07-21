@@ -1,5 +1,10 @@
 from __future__ import annotations
 
+import argparse
+from pathlib import Path
+
+import pytest
+from pdf_pipeline.ocr import cli
 from pdf_pipeline.ocr.cli import build_parser
 
 
@@ -66,3 +71,23 @@ def test_pipeline_accepts_word_review_options() -> None:
     assert args.review_pages == "7"
     assert args.review_labels is True
     assert args.preview_page == [7]
+
+
+def test_benchmark_command_prints_coverage_aware_fastest_fields(
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    report = {
+        "summary": {
+            "fastestCompletePipeline": "paddle",
+            "fastestPipelineByCase": {"english": "torch", "persian": "paddle"},
+        }
+    }
+    monkeypatch.setattr(cli, "run_ocr_benchmark", lambda *_args, **_kwargs: report)
+    args = argparse.Namespace(engine=None, jobs=1, manifest=Path("manifest.json"), output_dir=Path("output"))
+
+    assert cli.run_benchmark_command(args) == 0
+
+    output = capsys.readouterr().out
+    assert "fastest_complete_pipeline=paddle" in output
+    assert "fastest_pipeline_by_case={'english': 'torch', 'persian': 'paddle'}" in output

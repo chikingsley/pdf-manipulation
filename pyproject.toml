@@ -1,5 +1,29 @@
 [tool.uv.workspace]
-members = ["packages/*"]
+members = ["packages/edit-pdf", "packages/linux-engine", "packages/pipeline"]
+
+[tool.uv]
+# RapidOCR 3.9.1 declares the desktop OpenCV wheel even though its inference
+# path uses no GUI APIs. Preserve its published dependencies while substituting
+# the ABI-compatible headless wheel so the Linux service does not pull X11/Mesa.
+dependency-metadata = [
+    # OpenVINO treats telemetry as optional and falls back to its local stub
+    # when the package is absent. Exclude it so document jobs never emit usage
+    # events or fork a telemetry sender from the multithreaded service.
+    { name = "openvino", version = "2026.2.1", requires-dist = ["numpy>=1.16.6,<2.5.0"] },
+    { name = "rapidocr", version = "3.9.1", requires-dist = [
+        "colorlog",
+        "numpy>=1.19.5,<3.0.0",
+        "omegaconf!=2.2.1",
+        "opencv-python-headless>=4.5.1.48",
+        "pillow",
+        "pyclipper>=1.2.0",
+        "pyyaml",
+        "requests",
+        "shapely>=1.7.1,!=2.0.4",
+        "six>=1.15.0",
+        "tqdm",
+    ] },
+]
 
 [dependency-groups]
 dev = [
@@ -9,6 +33,7 @@ dev = [
     "mdformat-gfm>=1.0.0",
     "mdformat-pyproject>=0.1.1",
     "pytest>=9.0.2",
+    "reuse>=6.2.0",
     "ruff>=0.15.19",
     "ty>=0.0.53",
     "vulture>=2.16",
@@ -35,7 +60,11 @@ ignore = [
 [tool.ruff.lint.per-file-ignores]
 "packages/pipeline/src/pdf_pipeline/ocr/cli.py" = ["T201"]
 "packages/pipeline/src/pdf_pipeline/ocr/reconcile.py" = ["T201"]
-"packages/*/tests/**/*.py" = ["PLR2004", "S101"]
+"packages/linux-engine/src/pdf_linux_engine/cli.py" = ["T201", "TRY004"]
+"packages/linux-engine/src/pdf_linux_engine/http.py" = ["BLE001", "PLR0911", "PLR2004", "TRY004", "TRY301"]
+"packages/linux-engine/src/pdf_linux_engine/service.py" = ["BLE001", "EM102", "PLR0911"]
+"packages/*/tests/**/*.py" = ["INP001", "PLR2004", "S101"]
+"tools/license_inventory.py" = ["S603", "T201"]
 
 [tool.mdformat]
 wrap = "no"
@@ -49,9 +78,26 @@ environment.python-version = "3.12"
 [tool.ty.src]
 exclude = ["experiments", "runs"]
 
+# Binary extension modules do not expose all runtime attributes to ty.
+[[tool.ty.overrides]]
+include = [
+    "packages/pipeline/src/pdf_pipeline/clearscan/clearscan_page.py",
+    "packages/pipeline/src/pdf_pipeline/clearscan/letter_boxes.py",
+    "packages/linux-engine/src/pdf_linux_engine/forms.py",
+    "packages/linux-engine/src/pdf_linux_engine/inspection.py",
+    "packages/linux-engine/src/pdf_linux_engine/service.py",
+    "packages/linux-engine/src/pdf_linux_engine/shaping.py",
+    "packages/linux-engine/tests/test_forms.py",
+    "packages/linux-engine/tests/test_security.py",
+    "packages/linux-engine/tests/test_standards.py",
+]
+
+[tool.ty.overrides.rules]
+unresolved-attribute = "ignore"
+
 [tool.vulture]
-paths = ["packages/pipeline/src", "packages/edit-pdf/src"]
+paths = ["packages/pipeline/src", "packages/edit-pdf/src", "packages/linux-engine/src"]
 min_confidence = 80
 
 [tool.pytest.ini_options]
-testpaths = ["packages/pipeline/tests"]
+testpaths = ["packages/linux-engine/tests", "packages/pipeline/tests"]

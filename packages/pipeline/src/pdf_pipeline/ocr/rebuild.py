@@ -38,7 +38,7 @@ def sort_page_records_jsonl(path: Path) -> int:
 
 
 def word_text(word: WordRecord) -> str:
-    return word.corrected_text or word.text
+    return word.corrected_text if word.corrected_text is not None else word.text
 
 
 def font_size(word: WordRecord, scale_y: float) -> float:
@@ -102,5 +102,8 @@ def rebuild_pdf(input_pdf: Path, words_jsonl: Path, output_pdf: Path, font_file:
                     stroke_opacity=0,
                 )
                 boxes += 1
-        document.save(output_pdf, garbage=4, deflate=True)
+        # Corrected layers must not rewrite the source raster. Leaving existing
+        # streams untouched keeps their encoded bytes stable while adding only
+        # font and invisible-text objects.
+        document.save(output_pdf, garbage=0, deflate=False)
     return pages, boxes

@@ -5,7 +5,7 @@ import os
 import shutil
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Literal
+from typing import TYPE_CHECKING, Literal
 
 from dotenv import dotenv_values
 
@@ -15,12 +15,13 @@ from pdf_pipeline.ocr.rebuild import rebuild_pdf
 from pdf_pipeline.ocr.reconcile import reconcile_words
 from pdf_pipeline.ocr.visualize import render_pdf_page_previews, visualize_bboxes
 from pdf_pipeline.ocr.workflows.searchable import (
-    EngineName,
     OcrBackendName,
-    PrecisionName,
     SearchableOptions,
     run_searchable_pdf,
 )
+
+if TYPE_CHECKING:
+    from pdf_pipeline.ocr.backends.rapidocr import RapidOcrEngineName
 
 ReconcileMode = Literal["auto", "always", "never"]
 
@@ -39,21 +40,8 @@ class PipelineOptions:
     input_pdf: Path
     out_dir: Path
     ocr_backend: OcrBackendName = "rapidocr"
+    rapidocr_engine: RapidOcrEngineName = "onnxruntime"
     language: tuple[str, ...] = ("eng",)
-    device: str = "cpu"
-    ocr_version: str = "PP-OCRv6"
-    det_model_name: str | None = None
-    rec_model_name: str | None = None
-    det_model_dir: str | None = None
-    rec_model_dir: str | None = None
-    engine: EngineName | None = None
-    enable_hpi: bool = False
-    use_tensorrt: bool = False
-    precision: PrecisionName = "fp32"
-    cpu_threads: int | None = None
-    rec_batch_size: int | None = None
-    enable_orientation: bool = False
-    enable_unwarping: bool = False
     pages: str | None = None
     jobs: int | None = None
     force_ocr: bool = False
@@ -160,21 +148,8 @@ def run_pipeline(options: PipelineOptions) -> PipelineResult:
             input_pdf=input_pdf,
             output_pdf=searchable_pdf,
             ocr_backend=options.ocr_backend,
+            rapidocr_engine=options.rapidocr_engine,
             language=options.language,
-            device=options.device,
-            ocr_version=options.ocr_version,
-            det_model_name=options.det_model_name,
-            rec_model_name=options.rec_model_name,
-            det_model_dir=options.det_model_dir,
-            rec_model_dir=options.rec_model_dir,
-            engine=options.engine,
-            enable_hpi=options.enable_hpi,
-            use_tensorrt=options.use_tensorrt,
-            precision=options.precision,
-            cpu_threads=options.cpu_threads,
-            rec_batch_size=options.rec_batch_size,
-            enable_orientation=options.enable_orientation,
-            enable_unwarping=options.enable_unwarping,
             words_jsonl=words_jsonl,
             pages=options.pages,
             jobs=options.jobs,

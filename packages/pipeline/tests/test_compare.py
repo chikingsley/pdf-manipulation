@@ -51,15 +51,13 @@ def test_compare_backends_writes_manifest_and_artifact_layout(tmp_path: Path, mo
         CompareOptions(input_pdf=input_pdf, out_dir=out_dir, pages="7", force_ocr=True)
     )
 
-    assert [backend.backend for backend in result.backends] == ["paddle", "rapidocr"]
+    assert [backend.backend for backend in result.backends] == ["rapidocr"]
     assert result.backends[0].words == 1
-    assert result.backends[1].words == 1
     manifest = json.loads(result.manifest_file.read_text(encoding="utf-8"))
-    assert manifest["backends"][0]["backend"] == "paddle"
-    assert manifest["backends"][1]["backend"] == "rapidocr"
+    assert manifest["backends"][0]["backend"] == "rapidocr"
     assert manifest["backends"][0]["arabic_script_lines"] == 0
     assert manifest["backends"][0]["page_stats"][0]["page_number"] == 7
     assert manifest["backends"][0]["page_stats"][0]["words"] == 1
-    assert (out_dir / "paddle" / "input.searchable.pdf").is_file()
+    assert (out_dir / "rapidocr" / "input.searchable.pdf").is_file()
     assert (out_dir / "rapidocr" / "input.words.jsonl").is_file()
     assert (out_dir / "review-bboxes" / "input.rapidocr.bboxes.pdf").is_file()

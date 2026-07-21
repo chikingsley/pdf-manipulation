@@ -11,14 +11,13 @@ from pdf_pipeline.ocr.convert import has_arabic_script
 from pdf_pipeline.ocr.rebuild import load_page_records
 from pdf_pipeline.ocr.visualize import render_pdf_page_previews, visualize_bboxes
 from pdf_pipeline.ocr.workflows.searchable import (
-    EngineName,
     OcrBackendName,
-    PrecisionName,
     SearchableOptions,
     run_searchable_pdf,
 )
 
 if TYPE_CHECKING:
+    from pdf_pipeline.ocr.backends.rapidocr import RapidOcrEngineName
     from pdf_pipeline.ocr.schema import PageRecord
 
 
@@ -26,22 +25,9 @@ if TYPE_CHECKING:
 class CompareOptions:
     input_pdf: Path
     out_dir: Path
-    backends: tuple[OcrBackendName, ...] = ("paddle", "rapidocr")
+    backends: tuple[OcrBackendName, ...] = ("rapidocr",)
+    rapidocr_engine: RapidOcrEngineName = "onnxruntime"
     language: tuple[str, ...] = ("eng",)
-    device: str = "cpu"
-    ocr_version: str = "PP-OCRv6"
-    det_model_name: str | None = None
-    rec_model_name: str | None = None
-    det_model_dir: str | None = None
-    rec_model_dir: str | None = None
-    engine: EngineName | None = None
-    enable_hpi: bool = False
-    use_tensorrt: bool = False
-    precision: PrecisionName = "fp32"
-    cpu_threads: int | None = None
-    rec_batch_size: int | None = None
-    enable_orientation: bool = False
-    enable_unwarping: bool = False
     pages: str | None = None
     jobs: int | None = None
     force_ocr: bool = False
@@ -119,21 +105,8 @@ def run_compare(options: CompareOptions) -> CompareResult:
                 input_pdf=input_pdf,
                 output_pdf=searchable_pdf,
                 ocr_backend=backend,
+                rapidocr_engine=options.rapidocr_engine,
                 language=options.language,
-                device=options.device,
-                ocr_version=options.ocr_version,
-                det_model_name=options.det_model_name,
-                rec_model_name=options.rec_model_name,
-                det_model_dir=options.det_model_dir,
-                rec_model_dir=options.rec_model_dir,
-                engine=options.engine,
-                enable_hpi=options.enable_hpi,
-                use_tensorrt=options.use_tensorrt,
-                precision=options.precision,
-                cpu_threads=options.cpu_threads,
-                rec_batch_size=options.rec_batch_size,
-                enable_orientation=options.enable_orientation,
-                enable_unwarping=options.enable_unwarping,
                 words_jsonl=words_jsonl,
                 pages=options.pages,
                 jobs=options.jobs,

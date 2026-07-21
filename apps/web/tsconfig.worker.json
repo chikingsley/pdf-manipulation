@@ -1,0 +1,8 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "lib": ["ES2024"],
+    "types": ["bun", "./worker-configuration.d.ts"]
+  },
+  "include": ["worker", "worker-configuration.d.ts"]
+}

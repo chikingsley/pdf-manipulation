@@ -1,0 +1,91 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "pdf-manipulation-web",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-07-20",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+  "containers": [
+    {
+      "class_name": "PdfLinuxContainer",
+      "image": "../../packages/linux-engine/Dockerfile",
+      "image_build_context": "../..",
+      "instance_type": "standard-2",
+      "max_instances": 10
+    }
+  ],
+  "d1_databases": [
+    {
+      "binding": "CONTROL_DB",
+      "database_name": "pdf-workbench-control",
+      "migrations_dir": "worker/migrations"
+    }
+  ],
+  "durable_objects": {
+    "bindings": [
+      {
+        "class_name": "PdfLinuxContainer",
+        "name": "LINUX_ENGINE"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "new_sqlite_classes": ["PdfLinuxContainer"],
+      "tag": "v1"
+    }
+  ],
+  "observability": {
+    "enabled": true,
+    "head_sampling_rate": 1
+  },
+  "r2_buckets": [
+    {
+      "binding": "ARTIFACTS",
+      "bucket_name": "pdf-workbench-artifacts"
+    }
+  ],
+  "ratelimits": [
+    {
+      "name": "API_RATE_LIMITER",
+      "namespace_id": "1001",
+      "simple": {
+        "limit": 120,
+        "period": 60
+      }
+    },
+    {
+      "name": "JOB_RATE_LIMITER",
+      "namespace_id": "1002",
+      "simple": {
+        "limit": 12,
+        "period": 60
+      }
+    }
+  ],
+  "secrets": {
+    "required": ["ARTIFACT_SIGNING_KEY"]
+  },
+  "triggers": {
+    "crons": ["*/15 * * * *"]
+  },
+  "vars": {
+    "AUTH_MODE": "access",
+    "CF_ACCESS_AUD": "",
+    "CF_ACCESS_TEAM_DOMAIN": "",
+    "MAX_DAILY_JOBS": "100",
+    "MAX_DAILY_UPLOAD_BYTES": "1073741824",
+    "RETENTION_SECONDS": "3600"
+  },
+  "workflows": [
+    {
+      "binding": "PDF_JOB_WORKFLOW",
+      "class_name": "PdfJobWorkflow",
+      "name": "pdf-workbench-jobs"
+    }
+  ]
+}

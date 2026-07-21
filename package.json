@@ -1,0 +1,21 @@
+{
+  "name": "pdf-manipulation",
+  "private": true,
+  "license": "AGPL-3.0-or-later",
+  "packageManager": "bun@1.3.14",
+  "workspaces": ["apps/*", "packages/document-engine-contract"],
+  "scripts": {
+    "audit": "uv audit --locked && bun audit",
+    "build": "bun run contracts:generate && bun run --cwd apps/web build",
+    "check": "bun run contracts:generate && bun run --cwd apps/web check",
+    "contracts:generate": "bun run --cwd packages/document-engine-contract generate",
+    "corpus": "bun run --cwd apps/web corpus",
+    "deploy:dry-run": "bun run --cwd apps/web deploy:dry-run",
+    "dev": "bun run --cwd apps/web dev",
+    "licenses": "uv run reuse lint && uv run --locked tools/license_inventory.py --check --output outputs/licenses/inventory.json",
+    "licenses:report": "uv run --locked tools/license_inventory.py --output outputs/licenses/inventory.json && uv run reuse spdx -o outputs/licenses/source.spdx",
+    "reuse": "uv run reuse lint",
+    "spike:pdfium": "bun run --cwd apps/web spike:pdfium",
+    "test": "bun run --cwd apps/web test"
+  }
+}

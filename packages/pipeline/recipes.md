@@ -23,36 +23,27 @@ OCR `rapidocr` is enough; hidden-text font Liberation Sans (default).
 
 ```bash
 uv run searchable-pdf-ocr searchable INPUT.pdf out.pdf \
-  --ocr-backend rapidocr --language eng --pages 9 --force-ocr --device cpu \
+  --ocr-backend rapidocr --language eng --pages 9 --force-ocr \
   --words-jsonl doc.words.jsonl
 uv run clearscan-page doc.words.jsonl 9 out_dir --dpi 400 --dilate-px 2
 ```
 
-Evidence: Tajik textbook p9 ("Introduction to Tajiki", clean English) rebuilt faithfully incl. the bold title; extracted text correct (`experiments/experiments.md`, Experiment 5).
+Evidence: Tajik textbook p9 ("Introduction to Tajiki", clean English) rebuilt faithfully including the bold title; extracted text correct ([archived Experiment 5](../../docs/archive/experiments/clearscan-log-2026-06.md)).
 
-## Master recipe: Cyrillic (Tajik)
+## Cyrillic (Tajik) status
 
-OCR `paddle` with the generic Cyrillic recognizer; hidden-text font Liberation Sans (covers Latin + Cyrillic).
+The former Paddle-specific Cyrillic recognizer was removed with the PaddleX integration. The active RapidOCR profile does not yet select a Cyrillic-specific recognizer, so there is no production Cyrillic recipe to claim here. Adding and benchmarking that model is Milestone 3 corpus work.
 
-```bash
-uv run searchable-pdf-ocr searchable INPUT.pdf out.pdf \
-  --ocr-backend paddle --ocr-version PP-OCRv5 \
-  --rec-model-name cyrillic_PP-OCRv5_mobile_rec \
-  --pages 14 --force-ocr --device cpu --words-jsonl doc.words.jsonl
-uv run clearscan-page doc.words.jsonl 14 out_dir --dpi 400 --dilate-px 2
-```
-
-Quality: base Cyrillic is ~90% correct, but the recognizer (Cyrillic ~= Russian) **drops Tajik-specific letters** in the hidden text: `ӣ`->`и/й`, `ӯ`->`у`, `ҷ`->`ц`, `ҳ`->`х`, `қ`->`к`. This does **not** affect the look — the engine traces those letters perfectly from the ink (verified on p14: `гӯштингирӣ`, `ҷаҳидан`, `Машқи` all display correctly). It only lowers searchable-text accuracy. Fix the text layer with reconcile (LLM) when accuracy matters. Alternative recognizer `eslav_PP-OCRv5_mobile_rec` exists but is East-Slavic-focused (no better for Tajik). Note: Liberation Sans covers the common Tajik letters; a Noto Sans would cover more edge cases in the hidden layer.
+Historical evidence showed that a generic Cyrillic recognizer was about 90% correct but dropped Tajik-specific letters such as `ӣ`, `ӯ`, `ҷ`, `ҳ`, and `қ`. The visible ClearScan tracing still preserved those glyphs. That evidence remains in the archived June experiment record; it is not an executable current-backend claim.
 
 ## Master recipe: Persian / Perso-Arabic (Dari, Farsi, Tajik-in-Arabic-script)
 
-Script note: Persian is written in the **Perso-Arabic script** (Arabic script + پ چ ژ گ) — cursive, right-to-left. OCR `paddle` with the Arabic recognizer; hidden-text font NotoNaskhArabic.
+Script note: Persian is written in the **Perso-Arabic script** (Arabic script + پ چ ژ گ) — cursive, right-to-left. RapidOCR uses the PP-OCRv6 detector with the Arabic PP-OCRv5 mobile recognizer; the hidden-text font is NotoNaskhArabic.
 
 ```bash
 uv run searchable-pdf-ocr searchable INPUT.pdf out.pdf \
-  --ocr-backend paddle --ocr-version PP-OCRv5 \
-  --rec-model-name arabic_PP-OCRv5_mobile_rec --engine onnxruntime \
-  --language fas --pages 39 --force-ocr --device cpu --words-jsonl doc.words.jsonl
+  --ocr-backend rapidocr --language fas --pages 39 --force-ocr \
+  --words-jsonl doc.words.jsonl
 uv run clearscan-page doc.words.jsonl 39 out_dir --dpi 300 --dilate-px 2 \
   --text-font /home/simon/.local/share/fonts/NotoNaskhArabic.ttf
 ```

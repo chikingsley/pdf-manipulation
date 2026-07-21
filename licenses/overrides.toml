@@ -1,0 +1,59 @@
+schema_version = 1
+
+# Overrides are deliberately reviewable. Each one corrects incomplete or
+# non-SPDX package metadata and records the local evidence used.
+
+[python.antlr4-python3-runtime]
+license = "BSD-3-Clause"
+evidence = "installed distribution LICENSE.txt"
+reason = "The wheel uses the ambiguous label BSD."
+
+[python.img2pdf]
+license = "LGPL-3.0-only"
+evidence = "wheel license classifier and installed COPYING files"
+reason = "The wheel omits License-Expression metadata."
+
+[python.mistralai]
+license = "Apache-2.0"
+evidence = "installed distribution LICENSE"
+reason = "The wheel omits license metadata."
+
+[python.numpy]
+license = "BSD-3-Clause"
+evidence = "installed numpy dist-info licenses/LICENSE.txt"
+reason = "The wheel embeds a complete multi-license notice in its License field instead of an SPDX expression."
+
+[python.pi-heif]
+license = "BSD-3-Clause"
+evidence = "installed distribution LICENSE"
+reason = "The package License field and classifier disagree; its project code is BSD-3-Clause."
+
+[python.pycryptodome]
+license = "BSD-2-Clause"
+evidence = "installed distribution license files"
+reason = "The wheel declares BSD-licensed project code plus public-domain components without an SPDX expression; public-domain components add no license condition."
+
+[python.pymupdf]
+license = "AGPL-3.0-only"
+evidence = "installed COPYING file and PyMuPDF 1.28.0 package metadata"
+reason = "The wheel describes its AGPL/commercial dual distribution in prose. This project selects the AGPL option."
+
+[python.pypdfium2]
+license = "BSD-3-Clause AND Apache-2.0"
+evidence = "installed LICENSES directory"
+reason = "The wheel appends non-SPDX prose about dependency licenses."
+
+[python.python-bidi]
+license = "LGPL-3.0-or-later"
+evidence = "installed distribution COPYING.txt and package metadata"
+reason = "The wheel exposes only a generic LGPL classifier."
+
+[python.python-dateutil]
+license = "BSD-3-Clause OR Apache-2.0"
+evidence = "installed distribution LICENSE and Apache-2.0 files"
+reason = "The wheel says Dual License without a machine-readable expression."
+
+[python.vulture]
+license = "MIT"
+evidence = "installed distribution LICENSE.txt"
+reason = "The wheel embeds the complete MIT text in its License field."

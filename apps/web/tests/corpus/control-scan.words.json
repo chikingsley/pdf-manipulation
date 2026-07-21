@@ -1,0 +1,46 @@
+{
+  "source_image": "control_scan.pdf",
+  "page_number": 1,
+  "width": 2550,
+  "height": 3300,
+  "dpi": 300.0,
+  "plain_text": "CLEARSCAN EDIT TEST 2026\nThe edit target is the final digit.",
+  "lines": [
+    {
+      "id": "p0001-l0001",
+      "text": "CLEARSCAN EDIT TEST 2026",
+      "words": [
+        {
+          "id": "p0001-l0001-w0001",
+          "text": "CLEARSCAN EDIT TEST 2026",
+          "bbox": {
+            "left": 300.0,
+            "top": 356.7,
+            "right": 2167.2,
+            "bottom": 539.9
+          },
+          "confidence": 1.0,
+          "corrected_text": null
+        }
+      ]
+    },
+    {
+      "id": "p0001-l0002",
+      "text": "The edit target is the final digit.",
+      "words": [
+        {
+          "id": "p0001-l0002-w0001",
+          "text": "The edit target is the final digit.",
+          "bbox": {
+            "left": 300.0,
+            "top": 654.0,
+            "right": 1094.4,
+            "bottom": 734.1
+          },
+          "confidence": 1.0,
+          "corrected_text": null
+        }
+      ]
+    }
+  ]
+}

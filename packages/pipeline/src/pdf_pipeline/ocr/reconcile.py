@@ -94,6 +94,81 @@ def changed_correction_map(record: PageRecord, reconcile: ReconcileResponse) -> 
     }
 
 
+def apply_correction_response(
+    record: PageRecord,
+    response: ReconcileResponse,
+    *,
+    reject_unknown_words: bool = False,
+) -> tuple[PageRecord, int]:
+    if response.page_number != record.page_number:
+        message = f"Corrections for page {response.page_number} cannot be applied to page {record.page_number}"
+        raise ValueError(message)
+    word_ids = {word.id for word in record.words}
+    response_ids = [correction.word_id for correction in response.corrections]
+    duplicates = sorted({word_id for word_id in response_ids if response_ids.count(word_id) > 1})
+    if duplicates:
+        message = f"Corrections repeat word IDs: {duplicates}"
+        raise ValueError(message)
+    unknown = sorted(set(response_ids) - word_ids)
+    if unknown and reject_unknown_words:
+        message = f"Corrections reference unknown word IDs: {unknown}"
+        raise ValueError(message)
+    correction_map = changed_correction_map(record, response)
+    corrected_lines = [
+        line.model_copy(
+            update={
+                "words": [
+                    word.model_copy(update={"corrected_text": correction_map[word.id]})
+                    if word.id in correction_map
+                    else word
+                    for word in line.words
+                ]
+            }
+        )
+        for line in record.lines
+    ]
+    return record.model_copy(update={"lines": corrected_lines}), len(correction_map)
+
+
+def apply_local_corrections(
+    *,
+    words_jsonl: Path,
+    corrections_json: Path,
+    output_jsonl: Path,
+) -> tuple[int, int]:
+    records = load_page_records(words_jsonl)
+    payload = json.loads(corrections_json.read_text(encoding="utf-8"))
+    values = payload if isinstance(payload, list) else [payload]
+    responses = [ReconcileResponse.model_validate(value) for value in values]
+    response_pages = [response.page_number for response in responses]
+    if len(response_pages) != len(set(response_pages)):
+        raise ValueError("Local corrections contain a page more than once")
+    by_page = {response.page_number: response for response in responses}
+    unknown_pages = sorted(set(by_page) - {record.page_number for record in records})
+    if unknown_pages:
+        message = f"Local corrections reference unknown pages: {unknown_pages}"
+        raise ValueError(message)
+    corrections_total = 0
+    corrected_records: list[PageRecord] = []
+    for record in records:
+        response = by_page.get(record.page_number)
+        if response is None:
+            corrected_records.append(record)
+            continue
+        corrected, count = apply_correction_response(record, response, reject_unknown_words=True)
+        corrected_records.append(corrected)
+        corrections_total += count
+    _write_page_records(output_jsonl, corrected_records)
+    return len(corrected_records), corrections_total
+
+
+def _write_page_records(output_jsonl: Path, records: list[PageRecord]) -> None:
+    output_jsonl.parent.mkdir(parents=True, exist_ok=True)
+    with output_jsonl.open("w", encoding="utf-8") as handle:
+        for record in records:
+            handle.write(record.model_dump_json() + "\n")
+
+
 def reconcile_words(
     *,
     words_jsonl: Path,
@@ -119,20 +194,8 @@ def reconcile_words(
             sidecars=sidecars,
             timeout=timeout,
         )
-        correction_map = changed_correction_map(record, reconcile)
-        corrections_total += len(correction_map)
-        corrected_lines = []
-        for line in record.lines:
-            corrected_words = [
-                word.model_copy(update={"corrected_text": correction_map[word.id]})
-                if word.id in correction_map
-                else word
-                for word in line.words
-            ]
-            corrected_lines.append(line.model_copy(update={"words": corrected_words}))
-        corrected_records.append(record.model_copy(update={"lines": corrected_lines}))
-    output_jsonl.parent.mkdir(parents=True, exist_ok=True)
-    with output_jsonl.open("w", encoding="utf-8") as handle:
-        for record in corrected_records:
-            handle.write(record.model_dump_json() + "\n")
+        corrected, count = apply_correction_response(record, reconcile)
+        corrections_total += count
+        corrected_records.append(corrected)
+    _write_page_records(output_jsonl, corrected_records)
     return len(corrected_records), corrections_total

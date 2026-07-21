@@ -106,8 +106,11 @@ def hidden_text(page: pymupdf.Page, record: dict, f: float, font_path: str) -> i
             continue
         try:
             page.insert_text(
-                (bx * f, (by + bh) * f), text, fontsize=bh * f * 0.9,
-                fontname=fontname, render_mode=INVISIBLE,
+                (bx * f, (by + bh) * f),
+                text,
+                fontsize=bh * f * 0.9,
+                fontname=fontname,
+                render_mode=INVISIBLE,
             )
             placed += 1
         except (ValueError, RuntimeError):
@@ -116,8 +119,14 @@ def hidden_text(page: pymupdf.Page, record: dict, f: float, font_path: str) -> i
 
 
 def add_page(
-    out: pymupdf.Document, record: dict, pdf: Path, *,
-    dpi: int, text_font: str, dilate_px: int, composite: bool,
+    out: pymupdf.Document,
+    record: dict,
+    pdf: Path,
+    *,
+    dpi: int,
+    text_font: str,
+    dilate_px: int,
+    composite: bool,
 ) -> tuple[int, int]:
     """Append one rebuilt page to `out`; return (words drawn, hidden words placed)."""
     page_number = int(record["page_number"])
@@ -150,8 +159,13 @@ def main() -> None:
     pdf = args.pdf or Path(record["source_image"])
     out = pymupdf.open()
     drawn, placed = add_page(
-        out, record, pdf, dpi=args.dpi, text_font=args.text_font,
-        dilate_px=args.dilate_px, composite=not args.no_composite,
+        out,
+        record,
+        pdf,
+        dpi=args.dpi,
+        text_font=args.text_font,
+        dilate_px=args.dilate_px,
+        composite=not args.no_composite,
     )
     args.out_dir.mkdir(parents=True, exist_ok=True)
     out_pdf = args.out_dir / f"page{args.page}-clearscan.pdf"

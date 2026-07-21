@@ -1,0 +1,53 @@
+name: pdf-workbench
+
+services:
+  linux-engine:
+    build:
+      context: .
+      dockerfile: packages/linux-engine/Dockerfile
+    command:
+      - serve
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8766"
+      - --execution
+      - hosted-service
+      - --max-workers
+      - "2"
+      - --ocr-page-workers
+      - "2"
+      - --state-dir
+      - /data
+    container_name: pdf-workbench-linux-engine
+    init: true
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    volumes:
+      - linux-engine-data:/data
+
+  web:
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile.web
+    container_name: pdf-workbench-web
+    depends_on:
+      linux-engine:
+        condition: service_healthy
+    init: true
+    ports:
+      - 127.0.0.1:8788:8080
+    read_only: true
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    tmpfs:
+      - /tmp
+
+volumes:
+  linux-engine-data:

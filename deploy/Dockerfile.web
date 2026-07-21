@@ -1,0 +1,36 @@
+# syntax=docker/dockerfile:1.7
+
+FROM oven/bun:1.3.14-alpine@sha256:5acc90a93e91ff07bf72aa90a7c9f0fa189765aec90b47bdbf2152d2196383c0 AS build
+
+WORKDIR /workspace
+
+COPY package.json bun.lock ./
+COPY apps/web/package.json ./apps/web/package.json
+COPY packages/document-engine-contract/package.json ./packages/document-engine-contract/package.json
+
+RUN bun install --frozen-lockfile
+
+COPY apps/web ./apps/web
+COPY packages/document-engine-contract ./packages/document-engine-contract
+
+RUN bun run contracts:generate \
+    && bun run --cwd apps/web build:self-hosted
+
+FROM caddy:2.10.2-alpine@sha256:4c6e91c6ed0e2fa03efd5b44747b625fec79bc9cd06ac5235a779726618e530d
+
+RUN cp /usr/bin/caddy /usr/local/bin/caddy \
+    && chmod 0755 /usr/local/bin/caddy \
+    && addgroup --gid 10001 --system workbench \
+    && adduser --disabled-password --gecos "" --home /nonexistent --ingroup workbench --no-create-home --system --uid 10001 workbench
+
+COPY --chmod=0444 deploy/Caddyfile /etc/caddy/Caddyfile
+COPY --from=build --chown=10001:10001 /workspace/apps/web/dist/self-hosted /srv
+
+ENV XDG_CONFIG_HOME=/tmp/caddy-config \
+    XDG_DATA_HOME=/tmp/caddy-data
+
+USER 10001:10001
+EXPOSE 8080
+
+HEALTHCHECK --interval=10s --timeout=3s --start-period=5s --retries=3 \
+    CMD wget --quiet --spider http://127.0.0.1:8080/ || exit 1

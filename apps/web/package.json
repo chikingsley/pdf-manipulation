@@ -1,0 +1,46 @@
+{
+  "name": "@pdf-manipulation/web",
+  "private": true,
+  "license": "AGPL-3.0-or-later",
+  "type": "module",
+  "scripts": {
+    "build": "vite build",
+    "build:self-hosted": "vite build --config vite.self-hosted.config.ts",
+    "check": "ultracite check && tsc --noEmit && tsc --noEmit -p tsconfig.worker.json && vitest run",
+    "corpus": "bun scripts/corpus-audit.ts",
+    "deploy:dry-run": "vite build && bun run deploy:validate && wrangler deploy --dry-run --config dist/pdf_manipulation_web/wrangler.json",
+    "deploy:validate": "bun scripts/validate-deploy-config.ts",
+    "dev": "vite",
+    "fix": "ultracite fix",
+    "preview": "vite preview",
+    "spike:pdfium": "bun scripts/pdfium-spike.ts",
+    "test": "vitest"
+  },
+  "dependencies": {
+    "@cloudflare/containers": "0.3.7",
+    "@embedpdf/pdfium": "2.14.4",
+    "@noble/hashes": "^2.2.0",
+    "@paddleocr/paddleocr-js": "0.4.2",
+    "@pdf-manipulation/document-engine-contract": "workspace:*",
+    "jose": "6.2.3",
+    "onnxruntime-web": "1.24.3",
+    "pdf-lib": "1.17.1",
+    "react": "^19.2.7",
+    "react-dom": "^19.2.7"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.5.4",
+    "@cloudflare/vite-plugin": "1.45.1",
+    "@cloudflare/workers-types": "5.20260719.1",
+    "@types/bun": "^1.3.14",
+    "@types/node": "26.1.1",
+    "@types/react": "^19.2.17",
+    "@types/react-dom": "^19.2.3",
+    "@vitejs/plugin-react": "^6.0.3",
+    "typescript": "^7.0.2",
+    "ultracite": "^7.9.4",
+    "vite": "^8.1.4",
+    "vitest": "^4.1.10",
+    "wrangler": "4.112.0"
+  }
+}

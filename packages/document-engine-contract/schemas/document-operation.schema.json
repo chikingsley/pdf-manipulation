@@ -1,0 +1,5419 @@
+{
+	"$id": "https://pdf-workbench.dev/schemas/0.9.0/document-operation.schema.json",
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"oneOf": [
+		{
+			"type": "object",
+			"properties": {
+				"contractVersion": {
+					"type": "string",
+					"const": "0.9.0"
+				},
+				"documentId": {
+					"type": "string",
+					"minLength": 1
+				},
+				"expectedArtifacts": {
+					"default": [],
+					"type": "array",
+					"items": {
+						"type": "string",
+						"enum": [
+							"document",
+							"ocr-words",
+							"page-render",
+							"report",
+							"text",
+							"thumbnail"
+						]
+					}
+				},
+				"idempotencyKey": {
+					"type": "string",
+					"minLength": 1
+				},
+				"quality": {
+					"default": "balanced",
+					"type": "string",
+					"enum": ["balanced", "fast", "reference"]
+				},
+				"requestId": {
+					"type": "string",
+					"minLength": 1
+				},
+				"signaturePolicy": {
+					"default": "reject",
+					"type": "string",
+					"enum": ["invalidate", "preserve", "reject"]
+				},
+				"sourceSha256": {
+					"type": "string",
+					"pattern": "^[a-f0-9]{64}$"
+				},
+				"capability": {
+					"type": "string",
+					"const": "accessibility.metadata.update"
+				},
+				"input": {
+					"type": "object",
+					"properties": {
+						"fields": {
+							"type": "object",
+							"properties": {
+								"displayDocumentTitle": {
+									"type": "boolean"
+								},
+								"language": {
+									"type": "string",
+									"pattern": "^[A-Za-z]{2,8}(?:-[A-Za-z0-9]{1,8})*$"
+								},
+								"title": {
+									"type": "string",
+									"minLength": 1
+								}
+							},
+							"additionalProperties": false
+						}
+					},
+					"required": ["fields"],
+					"additionalProperties": false
+				}
+			},
+			"required": [
+				"contractVersion",
+				"documentId",
+				"expectedArtifacts",
+				"quality",
+				"requestId",
+				"signaturePolicy",
+				"capability",
+				"input"
+			],
+			"additionalProperties": false
+		},
+		{
+			"type": "object",
+			"properties": {
+				"contractVersion": {
+					"type": "string",
+					"const": "0.9.0"
+				},
+				"documentId": {
+					"type": "string",
+					"minLength": 1
+				},
+				"expectedArtifacts": {
+					"default": [],
+					"type": "array",
+					"items": {
+						"type": "string",
+						"enum": [
+							"document",
+							"ocr-words",
+							"page-render",
+							"report",
+							"text",
+							"thumbnail"
+						]
+					}
+				},
+				"idempotencyKey": {
+					"type": "string",
+					"minLength": 1
+				},
+				"quality": {
+					"default": "balanced",
+					"type": "string",
+					"enum": ["balanced", "fast", "reference"]
+				},
+				"requestId": {
+					"type": "string",
+					"minLength": 1
+				},
+				"signaturePolicy": {
+					"default": "reject",
+					"type": "string",
+					"enum": ["invalidate", "preserve", "reject"]
+				},
+				"sourceSha256": {
+					"type": "string",
+					"pattern": "^[a-f0-9]{64}$"
+				},
+				"capability": {
+					"type": "string",
+					"const": "accessibility.reading-order.set"
+				},
+				"input": {
+					"type": "object",
+					"properties": {
+						"childXrefs": {
+							"minItems": 1,
+							"type": "array",
+							"items": {
+								"type": "integer",
+								"exclusiveMinimum": 0,
+								"maximum": 9007199254740991
+							}
+						},
+						"parentXref": {
+							"type": "integer",
+							"exclusiveMinimum": 0,
+							"maximum": 9007199254740991
+						}
+					},
+					"required": ["childXrefs", "parentXref"],
+					"additionalProperties": false
+				}
+			},
+			"required": [
+				"contractVersion",
+				"documentId",
+				"expectedArtifacts",
+				"quality",
+				"requestId",
+				"signaturePolicy",
+				"capability",
+				"input"
+			],
+			"additionalProperties": false
+		},
+		{
+			"type": "object",
+			"properties": {
+				"contractVersion": {
+					"type": "string",
+					"const": "0.9.0"
+				},
+				"documentId": {
+					"type": "string",
+					"minLength": 1
+				},
+				"expectedArtifacts": {
+					"default": [],
+					"type": "array",
+					"items": {
+						"type": "string",
+						"enum": [
+							"document",
+							"ocr-words",
+							"page-render",
+							"report",
+							"text",
+							"thumbnail"
+						]
+					}
+				},
+				"idempotencyKey": {
+					"type": "string",
+					"minLength": 1
+				},
+				"quality": {
+					"default": "balanced",
+					"type": "string",
+					"enum": ["balanced", "fast", "reference"]
+				},
+				"requestId": {
+					"type": "string",
+					"minLength": 1
+				},
+				"signaturePolicy": {
+					"default": "reject",
+					"type": "string",
+					"enum": ["invalidate", "preserve", "reject"]
+				},
+				"sourceSha256": {
+					"type": "string",
+					"pattern": "^[a-f0-9]{64}$"
+				},
+				"capability": {
+					"type": "string",
+					"const": "annotation.add"
+				},
+				"input": {
+					"type": "object",
+					"properties": {
+						"annotation": {
+							"oneOf": [
+								{
+									"type": "object",
+									"properties": {
+										"content": {
+											"type": "string"
+										},
+										"opacity": {
+											"default": 1,
+											"type": "number",
+											"minimum": 0,
+											"maximum": 1
+										},
+										"subject": {
+											"type": "string"
+										},
+										"title": {
+											"type": "string"
+										},
+										"color": {
+											"type": "object",
+											"properties": {
+												"alpha": {
+													"type": "integer",
+													"minimum": 0,
+													"maximum": 255
+												},
+												"blue": {
+													"type": "integer",
+													"minimum": 0,
+													"maximum": 255
+												},
+												"green": {
+													"type": "integer",
+													"minimum": 0,
+													"maximum": 255
+												},
+												"red": {
+													"type": "integer",
+													"minimum": 0,
+													"maximum": 255
+												}
+											},
+											"required": ["alpha", "blue", "green", "red"],
+											"additionalProperties": false
+										},
+										"kind": {
+											"type": "string",
+											"enum": ["highlight", "strikeout", "underline"]
+										},
+										"rects": {
+											"minItems": 1,
+											"type": "array",
+											"items": {
+												"type": "object",
+												"properties": {
+													"bottom": {
+														"type": "number"
+													},
+													"left": {
+														"type": "number"
+													},
+													"right": {
+														"type": "number"
+													},
+													"top": {
+														"type": "number"
+													}
+												},
+												"required": ["bottom", "left", "right", "top"],
+												"additionalProperties": false
+											}
+										}
+									},
+									"required": ["opacity", "kind", "rects"],
+									"additionalProperties": false
+								},
+								{
+									"type": "object",
+									"properties": {
+										"content": {
+											"type": "string"
+										},
+										"opacity": {
+											"default": 1,
+											"type": "number",
+											"minimum": 0,
+											"maximum": 1
+										},
+										"subject": {
+											"type": "string"
+										},
+										"title": {
+											"type": "string"
+										},
+										"align": {
+											"default": "left",
+											"type": "string",
+											"enum": ["center", "left", "right"]
+										},
+										"borderColor": {
+											"type": "object",
+											"properties": {
+												"alpha": {
+													"type": "integer",
+													"minimum": 0,
+													"maximum": 255
+												},
+												"blue": {
+													"type": "integer",
+													"minimum": 0,
+													"maximum": 255
+												},
+												"green": {
+													"type": "integer",
+													"minimum": 0,
+													"maximum": 255
+												},
+												"red": {
+													"type": "integer",
+													"minimum": 0,
+													"maximum": 255
+												}
+											},
+											"required": ["alpha", "blue", "green", "red"],
+											"additionalProperties": false
+										},
+										"borderWidth": {
+											"default": 0,
+											"type": "number",
+											"minimum": 0
+										},
+										"fillColor": {
+											"type": "object",
+											"properties": {
+												"alpha": {
+													"type": "integer",
+													"minimum": 0,
+													"maximum": 255
+												},
+												"blue": {
+													"type": "integer",
+													"minimum": 0,
+													"maximum": 255
+												},
+												"green": {
+													"type": "integer",
+													"minimum": 0,
+													"maximum": 255
+												},
+												"red": {
+													"type": "integer",
+													"minimum": 0,
+													"maximum": 255
+												}
+											},
+											"required": ["alpha", "blue", "green", "red"],
+											"additionalProperties": false
+										},
+										"fontSize": {
+											"default": 11,
+											"type": "number",
+											"exclusiveMinimum": 0
+										},
+										"kind": {
+											"type": "string",
+											"const": "free-text"
+										},
+										"rect": {
+											"type": "object",
+											"properties": {
+												"bottom": {
+													"type": "number"
+												},
+												"left": {
+													"type": "number"
+												},
+												"right": {
+													"type": "number"
+												},
+												"top": {
+													"type": "number"
+												}
+											},
+											"required": ["bottom", "left", "right", "top"],
+											"additionalProperties": false
+										},
+										"rotate": {
+											"default": 0,
+											"anyOf": [
+												{
+													"type": "number",
+													"const": 0
+												},
+												{
+													"type": "number",
+													"const": 90
+												},
+												{
+													"type": "number",
+													"const": 180
+												},
+												{
+													"type": "number",
+													"const": 270
+												}
+											]
+										},
+										"text": {
+											"type": "string",
+											"minLength": 1
+										},
+										"textColor": {
+											"type": "object",
+											"properties": {
+												"alpha": {
+													"type": "integer",
+													"minimum": 0,
+													"maximum": 255
+												},
+												"blue": {
+													"type": "integer",
+													"minimum": 0,
+													"maximum": 255
+												},
+												"green": {
+													"type": "integer",
+													"minimum": 0,
+													"maximum": 255
+												},
+												"red": {
+													"type": "integer",
+													"minimum": 0,
+													"maximum": 255
+												}
+											},
+											"required": ["alpha", "blue", "green", "red"],
+											"additionalProperties": false
+										}
+									},
+									"required": [
+										"opacity",
+										"align",
+										"borderWidth",
+										"fontSize",
+										"kind",
+										"rect",
+										"rotate",
+										"text"
+									],
+									"additionalProperties": false
+								},
+								{
+									"type": "object",
+									"properties": {
+										"content": {
+											"type": "string"
+										},
+										"opacity": {
+											"default": 1,
+											"type": "number",
+											"minimum": 0,
+											"maximum": 1
+										},
+										"subject": {
+											"type": "string"
+										},
+										"title": {
+											"type": "string"
+										},
+										"fillColor": {
+											"type": "object",
+											"properties": {
+												"alpha": {
+													"type": "integer",
+													"minimum": 0,
+													"maximum": 255
+												},
+												"blue": {
+													"type": "integer",
+													"minimum": 0,
+													"maximum": 255
+												},
+												"green": {
+													"type": "integer",
+													"minimum": 0,
+													"maximum": 255
+												},
+												"red": {
+													"type": "integer",
+													"minimum": 0,
+													"maximum": 255
+												}
+											},
+											"required": ["alpha", "blue", "green", "red"],
+											"additionalProperties": false
+										},
+										"kind": {
+											"type": "string",
+											"const": "shape"
+										},
+										"rect": {
+											"type": "object",
+											"properties": {
+												"bottom": {
+													"type": "number"
+												},
+												"left": {
+													"type": "number"
+												},
+												"right": {
+													"type": "number"
+												},
+												"top": {
+													"type": "number"
+												}
+											},
+											"required": ["bottom", "left", "right", "top"],
+											"additionalProperties": false
+										},
+										"shape": {
+											"type": "string",
+											"enum": ["ellipse", "line", "rectangle"]
+										},
+										"strokeColor": {
+											"type": "object",
+											"properties": {
+												"alpha": {
+													"type": "integer",
+													"minimum": 0,
+													"maximum": 255
+												},
+												"blue": {
+													"type": "integer",
+													"minimum": 0,
+													"maximum": 255
+												},
+												"green": {
+													"type": "integer",
+													"minimum": 0,
+													"maximum": 255
+												},
+												"red": {
+													"type": "integer",
+													"minimum": 0,
+													"maximum": 255
+												}
+											},
+											"required": ["alpha", "blue", "green", "red"],
+											"additionalProperties": false
+										},
+										"width": {
+											"default": 1,
+											"type": "number",
+											"exclusiveMinimum": 0
+										}
+									},
+									"required": ["opacity", "kind", "rect", "shape", "width"],
+									"additionalProperties": false
+								},
+								{
+									"type": "object",
+									"properties": {
+										"content": {
+											"type": "string"
+										},
+										"opacity": {
+											"default": 1,
+											"type": "number",
+											"minimum": 0,
+											"maximum": 1
+										},
+										"subject": {
+											"type": "string"
+										},
+										"title": {
+											"type": "string"
+										},
+										"kind": {
+											"type": "string",
+											"const": "stamp"
+										},
+										"rect": {
+											"type": "object",
+											"properties": {
+												"bottom": {
+													"type": "number"
+												},
+												"left": {
+													"type": "number"
+												},
+												"right": {
+													"type": "number"
+												},
+												"top": {
+													"type": "number"
+												}
+											},
+											"required": ["bottom", "left", "right", "top"],
+											"additionalProperties": false
+										},
+										"stamp": {
+											"type": "string",
+											"enum": [
+												"Approved",
+												"AsIs",
+												"Confidential",
+												"Departmental",
+												"Draft",
+												"Experimental",
+												"Expired",
+												"Final",
+												"ForComment",
+												"ForPublicRelease",
+												"NotApproved",
+												"NotForPublicRelease",
+												"Sold",
+												"TopSecret"
+											]
+										}
+									},
+									"required": ["opacity", "kind", "rect", "stamp"],
+									"additionalProperties": false
+								},
+								{
+									"type": "object",
+									"properties": {
+										"content": {
+											"type": "string"
+										},
+										"opacity": {
+											"default": 1,
+											"type": "number",
+											"minimum": 0,
+											"maximum": 1
+										},
+										"subject": {
+											"type": "string"
+										},
+										"title": {
+											"type": "string"
+										},
+										"icon": {
+											"default": "Note",
+											"type": "string",
+											"enum": [
+												"Comment",
+												"Help",
+												"Insert",
+												"Key",
+												"NewParagraph",
+												"Note",
+												"Paragraph"
+											]
+										},
+										"kind": {
+											"type": "string",
+											"const": "comment"
+										},
+										"point": {
+											"type": "object",
+											"properties": {
+												"x": {
+													"type": "number"
+												},
+												"y": {
+													"type": "number"
+												}
+											},
+											"required": ["x", "y"],
+											"additionalProperties": false
+										},
+										"text": {
+											"type": "string",
+											"minLength": 1
+										}
+									},
+									"required": ["opacity", "icon", "kind", "point", "text"],
+									"additionalProperties": false
+								},
+								{
+									"type": "object",
+									"properties": {
+										"content": {
+											"type": "string"
+										},
+										"opacity": {
+											"default": 1,
+											"type": "number",
+											"minimum": 0,
+											"maximum": 1
+										},
+										"subject": {
+											"type": "string"
+										},
+										"title": {
+											"type": "string"
+										},
+										"assetId": {
+											"type": "string",
+											"minLength": 1
+										},
+										"description": {
+											"type": "string"
+										},
+										"fileName": {
+											"type": "string",
+											"minLength": 1
+										},
+										"icon": {
+											"default": "PushPin",
+											"type": "string",
+											"enum": ["Graph", "Paperclip", "PushPin", "Tag"]
+										},
+										"kind": {
+											"type": "string",
+											"const": "attachment"
+										},
+										"point": {
+											"type": "object",
+											"properties": {
+												"x": {
+													"type": "number"
+												},
+												"y": {
+													"type": "number"
+												}
+											},
+											"required": ["x", "y"],
+											"additionalProperties": false
+										}
+									},
+									"required": [
+										"opacity",
+										"assetId",
+										"fileName",
+										"icon",
+										"kind",
+										"point"
+									],
+									"additionalProperties": false
+								}
+							]
+						},
+						"pageIndex": {
+							"type": "integer",
+							"minimum": 0,
+							"maximum": 9007199254740991
+						}
+					},
+					"required": ["annotation", "pageIndex"],
+					"additionalProperties": false
+				}
+			},
+			"required": [
+				"contractVersion",
+				"documentId",
+				"expectedArtifacts",
+				"quality",
+				"requestId",
+				"signaturePolicy",
+				"capability",
+				"input"
+			],
+			"additionalProperties": false
+		},
+		{
+			"type": "object",
+			"properties": {
+				"contractVersion": {
+					"type": "string",
+					"const": "0.9.0"
+				},
+				"documentId": {
+					"type": "string",
+					"minLength": 1
+				},
+				"expectedArtifacts": {
+					"default": [],
+					"type": "array",
+					"items": {
+						"type": "string",
+						"enum": [
+							"document",
+							"ocr-words",
+							"page-render",
+							"report",
+							"text",
+							"thumbnail"
+						]
+					}
+				},
+				"idempotencyKey": {
+					"type": "string",
+					"minLength": 1
+				},
+				"quality": {
+					"default": "balanced",
+					"type": "string",
+					"enum": ["balanced", "fast", "reference"]
+				},
+				"requestId": {
+					"type": "string",
+					"minLength": 1
+				},
+				"signaturePolicy": {
+					"default": "reject",
+					"type": "string",
+					"enum": ["invalidate", "preserve", "reject"]
+				},
+				"sourceSha256": {
+					"type": "string",
+					"pattern": "^[a-f0-9]{64}$"
+				},
+				"capability": {
+					"type": "string",
+					"const": "annotation.delete"
+				},
+				"input": {
+					"type": "object",
+					"properties": {
+						"pageIndex": {
+							"type": "integer",
+							"minimum": 0,
+							"maximum": 9007199254740991
+						},
+						"xref": {
+							"type": "integer",
+							"minimum": 0,
+							"maximum": 9007199254740991
+						}
+					},
+					"required": ["pageIndex", "xref"],
+					"additionalProperties": false
+				}
+			},
+			"required": [
+				"contractVersion",
+				"documentId",
+				"expectedArtifacts",
+				"quality",
+				"requestId",
+				"signaturePolicy",
+				"capability",
+				"input"
+			],
+			"additionalProperties": false
+		},
+		{
+			"type": "object",
+			"properties": {
+				"contractVersion": {
+					"type": "string",
+					"const": "0.9.0"
+				},
+				"documentId": {
+					"type": "string",
+					"minLength": 1
+				},
+				"expectedArtifacts": {
+					"default": [],
+					"type": "array",
+					"items": {
+						"type": "string",
+						"enum": [
+							"document",
+							"ocr-words",
+							"page-render",
+							"report",
+							"text",
+							"thumbnail"
+						]
+					}
+				},
+				"idempotencyKey": {
+					"type": "string",
+					"minLength": 1
+				},
+				"quality": {
+					"default": "balanced",
+					"type": "string",
+					"enum": ["balanced", "fast", "reference"]
+				},
+				"requestId": {
+					"type": "string",
+					"minLength": 1
+				},
+				"signaturePolicy": {
+					"default": "reject",
+					"type": "string",
+					"enum": ["invalidate", "preserve", "reject"]
+				},
+				"sourceSha256": {
+					"type": "string",
+					"pattern": "^[a-f0-9]{64}$"
+				},
+				"capability": {
+					"type": "string",
+					"const": "document.compare"
+				},
+				"input": {
+					"type": "object",
+					"properties": {
+						"compareDocumentId": {
+							"type": "string",
+							"minLength": 1
+						},
+						"renderScale": {
+							"default": 1,
+							"type": "number",
+							"exclusiveMinimum": 0
+						}
+					},
+					"required": ["compareDocumentId", "renderScale"],
+					"additionalProperties": false
+				}
+			},
+			"required": [
+				"contractVersion",
+				"documentId",
+				"expectedArtifacts",
+				"quality",
+				"requestId",
+				"signaturePolicy",
+				"capability",
+				"input"
+			],
+			"additionalProperties": false
+		},
+		{
+			"type": "object",
+			"properties": {
+				"contractVersion": {
+					"type": "string",
+					"const": "0.9.0"
+				},
+				"documentId": {
+					"type": "string",
+					"minLength": 1
+				},
+				"expectedArtifacts": {
+					"default": [],
+					"type": "array",
+					"items": {
+						"type": "string",
+						"enum": [
+							"document",
+							"ocr-words",
+							"page-render",
+							"report",
+							"text",
+							"thumbnail"
+						]
+					}
+				},
+				"idempotencyKey": {
+					"type": "string",
+					"minLength": 1
+				},
+				"quality": {
+					"default": "balanced",
+					"type": "string",
+					"enum": ["balanced", "fast", "reference"]
+				},
+				"requestId": {
+					"type": "string",
+					"minLength": 1
+				},
+				"signaturePolicy": {
+					"default": "reject",
+					"type": "string",
+					"enum": ["invalidate", "preserve", "reject"]
+				},
+				"sourceSha256": {
+					"type": "string",
+					"pattern": "^[a-f0-9]{64}$"
+				},
+				"capability": {
+					"type": "string",
+					"const": "document.export"
+				},
+				"input": {
+					"type": "object",
+					"properties": {
+						"format": {
+							"type": "string",
+							"const": "pdf"
+						},
+						"optimize": {
+							"type": "boolean"
+						}
+					},
+					"required": ["format"],
+					"additionalProperties": false
+				}
+			},
+			"required": [
+				"contractVersion",
+				"documentId",
+				"expectedArtifacts",
+				"quality",
+				"requestId",
+				"signaturePolicy",
+				"capability",
+				"input"
+			],
+			"additionalProperties": false
+		},
+		{
+			"type": "object",
+			"properties": {
+				"contractVersion": {
+					"type": "string",
+					"const": "0.9.0"
+				},
+				"documentId": {
+					"type": "string",
+					"minLength": 1
+				},
+				"expectedArtifacts": {
+					"default": [],
+					"type": "array",
+					"items": {
+						"type": "string",
+						"enum": [
+							"document",
+							"ocr-words",
+							"page-render",
+							"report",
+							"text",
+							"thumbnail"
+						]
+					}
+				},
+				"idempotencyKey": {
+					"type": "string",
+					"minLength": 1
+				},
+				"quality": {
+					"default": "balanced",
+					"type": "string",
+					"enum": ["balanced", "fast", "reference"]
+				},
+				"requestId": {
+					"type": "string",
+					"minLength": 1
+				},
+				"signaturePolicy": {
+					"default": "reject",
+					"type": "string",
+					"enum": ["invalidate", "preserve", "reject"]
+				},
+				"sourceSha256": {
+					"type": "string",
+					"pattern": "^[a-f0-9]{64}$"
+				},
+				"capability": {
+					"type": "string",
+					"const": "document.inspect"
+				},
+				"input": {
+					"type": "object",
+					"properties": {
+						"pageIndexes": {
+							"type": "array",
+							"items": {
+								"type": "integer",
+								"minimum": 0,
+								"maximum": 9007199254740991
+							}
+						}
+					},
+					"additionalProperties": false
+				}
+			},
+			"required": [
+				"contractVersion",
+				"documentId",
+				"expectedArtifacts",
+				"quality",
+				"requestId",
+				"signaturePolicy",
+				"capability",
+				"input"
+			],
+			"additionalProperties": false
+		},
+		{
+			"type": "object",
+			"properties": {
+				"contractVersion": {
+					"type": "string",
+					"const": "0.9.0"
+				},
+				"documentId": {
+					"type": "string",
+					"minLength": 1
+				},
+				"expectedArtifacts": {
+					"default": [],
+					"type": "array",
+					"items": {
+						"type": "string",
+						"enum": [
+							"document",
+							"ocr-words",
+							"page-render",
+							"report",
+							"text",
+							"thumbnail"
+						]
+					}
+				},
+				"idempotencyKey": {
+					"type": "string",
+					"minLength": 1
+				},
+				"quality": {
+					"default": "balanced",
+					"type": "string",
+					"enum": ["balanced", "fast", "reference"]
+				},
+				"requestId": {
+					"type": "string",
+					"minLength": 1
+				},
+				"signaturePolicy": {
+					"default": "reject",
+					"type": "string",
+					"enum": ["invalidate", "preserve", "reject"]
+				},
+				"sourceSha256": {
+					"type": "string",
+					"pattern": "^[a-f0-9]{64}$"
+				},
+				"capability": {
+					"type": "string",
+					"const": "document.verify"
+				},
+				"input": {
+					"type": "object",
+					"properties": {
+						"pageIndexes": {
+							"type": "array",
+							"items": {
+								"type": "integer",
+								"minimum": 0,
+								"maximum": 9007199254740991
+							}
+						},
+						"renderScale": {
+							"type": "number",
+							"exclusiveMinimum": 0
+						}
+					},
+					"additionalProperties": false
+				}
+			},
+			"required": [
+				"contractVersion",
+				"documentId",
+				"expectedArtifacts",
+				"quality",
+				"requestId",
+				"signaturePolicy",
+				"capability",
+				"input"
+			],
+			"additionalProperties": false
+		},
+		{
+			"type": "object",
+			"properties": {
+				"contractVersion": {
+					"type": "string",
+					"const": "0.9.0"
+				},
+				"documentId": {
+					"type": "string",
+					"minLength": 1
+				},
+				"expectedArtifacts": {
+					"default": [],
+					"type": "array",
+					"items": {
+						"type": "string",
+						"enum": [
+							"document",
+							"ocr-words",
+							"page-render",
+							"report",
+							"text",
+							"thumbnail"
+						]
+					}
+				},
+				"idempotencyKey": {
+					"type": "string",
+					"minLength": 1
+				},
+				"quality": {
+					"default": "balanced",
+					"type": "string",
+					"enum": ["balanced", "fast", "reference"]
+				},
+				"requestId": {
+					"type": "string",
+					"minLength": 1
+				},
+				"signaturePolicy": {
+					"default": "reject",
+					"type": "string",
+					"enum": ["invalidate", "preserve", "reject"]
+				},
+				"sourceSha256": {
+					"type": "string",
+					"pattern": "^[a-f0-9]{64}$"
+				},
+				"capability": {
+					"type": "string",
+					"const": "document.load"
+				},
+				"input": {
+					"type": "object",
+					"properties": {
+						"sourceArtifactId": {
+							"type": "string",
+							"minLength": 1
+						}
+					},
+					"required": ["sourceArtifactId"],
+					"additionalProperties": false
+				}
+			},
+			"required": [
+				"contractVersion",
+				"documentId",
+				"expectedArtifacts",
+				"quality",
+				"requestId",
+				"signaturePolicy",
+				"capability",
+				"input"
+			],
+			"additionalProperties": false
+		},
+		{
+			"type": "object",
+			"properties": {
+				"contractVersion": {
+					"type": "string",
+					"const": "0.9.0"
+				},
+				"documentId": {
+					"type": "string",
+					"minLength": 1
+				},
+				"expectedArtifacts": {
+					"default": [],
+					"type": "array",
+					"items": {
+						"type": "string",
+						"enum": [
+							"document",
+							"ocr-words",
+							"page-render",
+							"report",
+							"text",
+							"thumbnail"
+						]
+					}
+				},
+				"idempotencyKey": {
+					"type": "string",
+					"minLength": 1
+				},
+				"quality": {
+					"default": "balanced",
+					"type": "string",
+					"enum": ["balanced", "fast", "reference"]
+				},
+				"requestId": {
+					"type": "string",
+					"minLength": 1
+				},
+				"signaturePolicy": {
+					"default": "reject",
+					"type": "string",
+					"enum": ["invalidate", "preserve", "reject"]
+				},
+				"sourceSha256": {
+					"type": "string",
+					"pattern": "^[a-f0-9]{64}$"
+				},
+				"capability": {
+					"type": "string",
+					"const": "document.merge"
+				},
+				"input": {
+					"type": "object",
+					"properties": {
+						"outputName": {
+							"type": "string",
+							"minLength": 1
+						},
+						"sources": {
+							"minItems": 1,
+							"type": "array",
+							"items": {
+								"type": "object",
+								"properties": {
+									"documentId": {
+										"type": "string",
+										"minLength": 1
+									},
+									"pageIndexes": {
+										"minItems": 1,
+										"type": "array",
+										"items": {
+											"type": "integer",
+											"minimum": 0,
+											"maximum": 9007199254740991
+										}
+									}
+								},
+								"required": ["documentId"],
+								"additionalProperties": false
+							}
+						}
+					},
+					"required": ["sources"],
+					"additionalProperties": false
+				}
+			},
+			"required": [
+				"contractVersion",
+				"documentId",
+				"expectedArtifacts",
+				"quality",
+				"requestId",
+				"signaturePolicy",
+				"capability",
+				"input"
+			],
+			"additionalProperties": false
+		},
+		{
+			"type": "object",
+			"properties": {
+				"contractVersion": {
+					"type": "string",
+					"const": "0.9.0"
+				},
+				"documentId": {
+					"type": "string",
+					"minLength": 1
+				},
+				"expectedArtifacts": {
+					"default": [],
+					"type": "array",
+					"items": {
+						"type": "string",
+						"enum": [
+							"document",
+							"ocr-words",
+							"page-render",
+							"report",
+							"text",
+							"thumbnail"
+						]
+					}
+				},
+				"idempotencyKey": {
+					"type": "string",
+					"minLength": 1
+				},
+				"quality": {
+					"default": "balanced",
+					"type": "string",
+					"enum": ["balanced", "fast", "reference"]
+				},
+				"requestId": {
+					"type": "string",
+					"minLength": 1
+				},
+				"signaturePolicy": {
+					"default": "reject",
+					"type": "string",
+					"enum": ["invalidate", "preserve", "reject"]
+				},
+				"sourceSha256": {
+					"type": "string",
+					"pattern": "^[a-f0-9]{64}$"
+				},
+				"capability": {
+					"type": "string",
+					"const": "document.split"
+				},
+				"input": {
+					"oneOf": [
+						{
+							"type": "object",
+							"properties": {
+								"keepBlankPages": {
+									"default": false,
+									"type": "boolean"
+								},
+								"maxInkFraction": {
+									"default": 0.002,
+									"type": "number",
+									"minimum": 0,
+									"maximum": 1
+								},
+								"strategy": {
+									"type": "string",
+									"const": "blank-pages"
+								},
+								"whiteLevel": {
+									"default": 245,
+									"type": "integer",
+									"minimum": 0,
+									"maximum": 255
+								}
+							},
+							"required": [
+								"keepBlankPages",
+								"maxInkFraction",
+								"strategy",
+								"whiteLevel"
+							],
+							"additionalProperties": false
+						},
+						{
+							"type": "object",
+							"properties": {
+								"level": {
+									"default": 1,
+									"type": "integer",
+									"exclusiveMinimum": 0,
+									"maximum": 9007199254740991
+								},
+								"strategy": {
+									"type": "string",
+									"const": "bookmarks"
+								}
+							},
+							"required": ["level", "strategy"],
+							"additionalProperties": false
+						},
+						{
+							"type": "object",
+							"properties": {
+								"maxBytes": {
+									"type": "integer",
+									"minimum": 1024,
+									"maximum": 9007199254740991
+								},
+								"strategy": {
+									"type": "string",
+									"const": "file-size"
+								}
+							},
+							"required": ["maxBytes", "strategy"],
+							"additionalProperties": false
+						},
+						{
+							"type": "object",
+							"properties": {
+								"ranges": {
+									"minItems": 1,
+									"type": "array",
+									"items": {
+										"type": "object",
+										"properties": {
+											"endPageIndex": {
+												"type": "integer",
+												"minimum": 0,
+												"maximum": 9007199254740991
+											},
+											"name": {
+												"type": "string",
+												"minLength": 1
+											},
+											"startPageIndex": {
+												"type": "integer",
+												"minimum": 0,
+												"maximum": 9007199254740991
+											}
+										},
+										"required": ["endPageIndex", "startPageIndex"],
+										"additionalProperties": false
+									}
+								},
+								"strategy": {
+									"type": "string",
+									"const": "ranges"
+								}
+							},
+							"required": ["ranges", "strategy"],
+							"additionalProperties": false
+						},
+						{
+							"type": "object",
+							"properties": {
+								"groups": {
+									"minItems": 1,
+									"type": "array",
+									"items": {
+										"type": "object",
+										"properties": {
+											"name": {
+												"type": "string",
+												"minLength": 1
+											},
+											"pageIndexes": {
+												"minItems": 1,
+												"type": "array",
+												"items": {
+													"type": "integer",
+													"minimum": 0,
+													"maximum": 9007199254740991
+												}
+											}
+										},
+										"required": ["pageIndexes"],
+										"additionalProperties": false
+									}
+								},
+								"strategy": {
+									"type": "string",
+									"const": "selected-pages"
+								}
+							},
+							"required": ["groups", "strategy"],
+							"additionalProperties": false
+						}
+					]
+				}
+			},
+			"required": [
+				"contractVersion",
+				"documentId",
+				"expectedArtifacts",
+				"quality",
+				"requestId",
+				"signaturePolicy",
+				"capability",
+				"input"
+			],
+			"additionalProperties": false
+		},
+		{
+			"type": "object",
+			"properties": {
+				"contractVersion": {
+					"type": "string",
+					"const": "0.9.0"
+				},
+				"documentId": {
+					"type": "string",
+					"minLength": 1
+				},
+				"expectedArtifacts": {
+					"default": [],
+					"type": "array",
+					"items": {
+						"type": "string",
+						"enum": [
+							"document",
+							"ocr-words",
+							"page-render",
+							"report",
+							"text",
+							"thumbnail"
+						]
+					}
+				},
+				"idempotencyKey": {
+					"type": "string",
+					"minLength": 1
+				},
+				"quality": {
+					"default": "balanced",
+					"type": "string",
+					"enum": ["balanced", "fast", "reference"]
+				},
+				"requestId": {
+					"type": "string",
+					"minLength": 1
+				},
+				"signaturePolicy": {
+					"default": "reject",
+					"type": "string",
+					"enum": ["invalidate", "preserve", "reject"]
+				},
+				"sourceSha256": {
+					"type": "string",
+					"pattern": "^[a-f0-9]{64}$"
+				},
+				"capability": {
+					"type": "string",
+					"const": "document.unlock"
+				},
+				"input": {
+					"type": "object",
+					"properties": {},
+					"additionalProperties": false
+				}
+			},
+			"required": [
+				"contractVersion",
+				"documentId",
+				"expectedArtifacts",
+				"quality",
+				"requestId",
+				"signaturePolicy",
+				"capability",
+				"input"
+			],
+			"additionalProperties": false
+		},
+		{
+			"type": "object",
+			"properties": {
+				"contractVersion": {
+					"type": "string",
+					"const": "0.9.0"
+				},
+				"documentId": {
+					"type": "string",
+					"minLength": 1
+				},
+				"expectedArtifacts": {
+					"default": [],
+					"type": "array",
+					"items": {
+						"type": "string",
+						"enum": [
+							"document",
+							"ocr-words",
+							"page-render",
+							"report",
+							"text",
+							"thumbnail"
+						]
+					}
+				},
+				"idempotencyKey": {
+					"type": "string",
+					"minLength": 1
+				},
+				"quality": {
+					"default": "balanced",
+					"type": "string",
+					"enum": ["balanced", "fast", "reference"]
+				},
+				"requestId": {
+					"type": "string",
+					"minLength": 1
+				},
+				"signaturePolicy": {
+					"default": "reject",
+					"type": "string",
+					"enum": ["invalidate", "preserve", "reject"]
+				},
+				"sourceSha256": {
+					"type": "string",
+					"pattern": "^[a-f0-9]{64}$"
+				},
+				"capability": {
+					"type": "string",
+					"const": "form.create"
+				},
+				"input": {
+					"type": "object",
+					"properties": {
+						"field": {
+							"type": "object",
+							"properties": {
+								"choices": {
+									"minItems": 2,
+									"type": "array",
+									"items": {
+										"type": "string",
+										"minLength": 1
+									}
+								},
+								"editableChoice": {
+									"default": false,
+									"type": "boolean"
+								},
+								"fontSize": {
+									"default": 0,
+									"type": "number",
+									"minimum": 0
+								},
+								"kind": {
+									"type": "string",
+									"enum": ["checkbox", "combobox", "listbox", "text"]
+								},
+								"label": {
+									"type": "string",
+									"minLength": 1
+								},
+								"maxLength": {
+									"default": 0,
+									"type": "integer",
+									"minimum": 0,
+									"maximum": 9007199254740991
+								},
+								"multiline": {
+									"default": false,
+									"type": "boolean"
+								},
+								"name": {
+									"type": "string",
+									"minLength": 1
+								},
+								"noExport": {
+									"default": false,
+									"type": "boolean"
+								},
+								"password": {
+									"default": false,
+									"type": "boolean"
+								},
+								"readOnly": {
+									"default": false,
+									"type": "boolean"
+								},
+								"rect": {
+									"type": "object",
+									"properties": {
+										"bottom": {
+											"type": "number"
+										},
+										"left": {
+											"type": "number"
+										},
+										"right": {
+											"type": "number"
+										},
+										"top": {
+											"type": "number"
+										}
+									},
+									"required": ["bottom", "left", "right", "top"],
+									"additionalProperties": false
+								},
+								"required": {
+									"default": false,
+									"type": "boolean"
+								},
+								"value": {
+									"anyOf": [
+										{
+											"type": "boolean"
+										},
+										{
+											"type": "string"
+										}
+									]
+								}
+							},
+							"required": [
+								"editableChoice",
+								"fontSize",
+								"kind",
+								"maxLength",
+								"multiline",
+								"name",
+								"noExport",
+								"password",
+								"readOnly",
+								"rect",
+								"required"
+							],
+							"additionalProperties": false
+						},
+						"pageIndex": {
+							"type": "integer",
+							"minimum": 0,
+							"maximum": 9007199254740991
+						}
+					},
+					"required": ["field", "pageIndex"],
+					"additionalProperties": false
+				}
+			},
+			"required": [
+				"contractVersion",
+				"documentId",
+				"expectedArtifacts",
+				"quality",
+				"requestId",
+				"signaturePolicy",
+				"capability",
+				"input"
+			],
+			"additionalProperties": false
+		},
+		{
+			"type": "object",
+			"properties": {
+				"contractVersion": {
+					"type": "string",
+					"const": "0.9.0"
+				},
+				"documentId": {
+					"type": "string",
+					"minLength": 1
+				},
+				"expectedArtifacts": {
+					"default": [],
+					"type": "array",
+					"items": {
+						"type": "string",
+						"enum": [
+							"document",
+							"ocr-words",
+							"page-render",
+							"report",
+							"text",
+							"thumbnail"
+						]
+					}
+				},
+				"idempotencyKey": {
+					"type": "string",
+					"minLength": 1
+				},
+				"quality": {
+					"default": "balanced",
+					"type": "string",
+					"enum": ["balanced", "fast", "reference"]
+				},
+				"requestId": {
+					"type": "string",
+					"minLength": 1
+				},
+				"signaturePolicy": {
+					"default": "reject",
+					"type": "string",
+					"enum": ["invalidate", "preserve", "reject"]
+				},
+				"sourceSha256": {
+					"type": "string",
+					"pattern": "^[a-f0-9]{64}$"
+				},
+				"capability": {
+					"type": "string",
+					"const": "form.fill"
+				},
+				"input": {
+					"type": "object",
+					"properties": {
+						"pageIndex": {
+							"type": "integer",
+							"minimum": 0,
+							"maximum": 9007199254740991
+						},
+						"value": {
+							"anyOf": [
+								{
+									"type": "boolean"
+								},
+								{
+									"type": "string"
+								}
+							]
+						},
+						"xref": {
+							"type": "integer",
+							"exclusiveMinimum": 0,
+							"maximum": 9007199254740991
+						}
+					},
+					"required": ["pageIndex", "value", "xref"],
+					"additionalProperties": false
+				}
+			},
+			"required": [
+				"contractVersion",
+				"documentId",
+				"expectedArtifacts",
+				"quality",
+				"requestId",
+				"signaturePolicy",
+				"capability",
+				"input"
+			],
+			"additionalProperties": false
+		},
+		{
+			"type": "object",
+			"properties": {
+				"contractVersion": {
+					"type": "string",
+					"const": "0.9.0"
+				},
+				"documentId": {
+					"type": "string",
+					"minLength": 1
+				},
+				"expectedArtifacts": {
+					"default": [],
+					"type": "array",
+					"items": {
+						"type": "string",
+						"enum": [
+							"document",
+							"ocr-words",
+							"page-render",
+							"report",
+							"text",
+							"thumbnail"
+						]
+					}
+				},
+				"idempotencyKey": {
+					"type": "string",
+					"minLength": 1
+				},
+				"quality": {
+					"default": "balanced",
+					"type": "string",
+					"enum": ["balanced", "fast", "reference"]
+				},
+				"requestId": {
+					"type": "string",
+					"minLength": 1
+				},
+				"signaturePolicy": {
+					"default": "reject",
+					"type": "string",
+					"enum": ["invalidate", "preserve", "reject"]
+				},
+				"sourceSha256": {
+					"type": "string",
+					"pattern": "^[a-f0-9]{64}$"
+				},
+				"capability": {
+					"type": "string",
+					"const": "form.flatten"
+				},
+				"input": {
+					"type": "object",
+					"properties": {},
+					"additionalProperties": false
+				}
+			},
+			"required": [
+				"contractVersion",
+				"documentId",
+				"expectedArtifacts",
+				"quality",
+				"requestId",
+				"signaturePolicy",
+				"capability",
+				"input"
+			],
+			"additionalProperties": false
+		},
+		{
+			"type": "object",
+			"properties": {
+				"contractVersion": {
+					"type": "string",
+					"const": "0.9.0"
+				},
+				"documentId": {
+					"type": "string",
+					"minLength": 1
+				},
+				"expectedArtifacts": {
+					"default": [],
+					"type": "array",
+					"items": {
+						"type": "string",
+						"enum": [
+							"document",
+							"ocr-words",
+							"page-render",
+							"report",
+							"text",
+							"thumbnail"
+						]
+					}
+				},
+				"idempotencyKey": {
+					"type": "string",
+					"minLength": 1
+				},
+				"quality": {
+					"default": "balanced",
+					"type": "string",
+					"enum": ["balanced", "fast", "reference"]
+				},
+				"requestId": {
+					"type": "string",
+					"minLength": 1
+				},
+				"signaturePolicy": {
+					"default": "reject",
+					"type": "string",
+					"enum": ["invalidate", "preserve", "reject"]
+				},
+				"sourceSha256": {
+					"type": "string",
+					"pattern": "^[a-f0-9]{64}$"
+				},
+				"capability": {
+					"type": "string",
+					"const": "image.delete"
+				},
+				"input": {
+					"type": "object",
+					"properties": {
+						"pageIndex": {
+							"type": "integer",
+							"minimum": 0,
+							"maximum": 9007199254740991
+						},
+						"xref": {
+							"type": "integer",
+							"exclusiveMinimum": 0,
+							"maximum": 9007199254740991
+						}
+					},
+					"required": ["pageIndex", "xref"],
+					"additionalProperties": false
+				}
+			},
+			"required": [
+				"contractVersion",
+				"documentId",
+				"expectedArtifacts",
+				"quality",
+				"requestId",
+				"signaturePolicy",
+				"capability",
+				"input"
+			],
+			"additionalProperties": false
+		},
+		{
+			"type": "object",
+			"properties": {
+				"contractVersion": {
+					"type": "string",
+					"const": "0.9.0"
+				},
+				"documentId": {
+					"type": "string",
+					"minLength": 1
+				},
+				"expectedArtifacts": {
+					"default": [],
+					"type": "array",
+					"items": {
+						"type": "string",
+						"enum": [
+							"document",
+							"ocr-words",
+							"page-render",
+							"report",
+							"text",
+							"thumbnail"
+						]
+					}
+				},
+				"idempotencyKey": {
+					"type": "string",
+					"minLength": 1
+				},
+				"quality": {
+					"default": "balanced",
+					"type": "string",
+					"enum": ["balanced", "fast", "reference"]
+				},
+				"requestId": {
+					"type": "string",
+					"minLength": 1
+				},
+				"signaturePolicy": {
+					"default": "reject",
+					"type": "string",
+					"enum": ["invalidate", "preserve", "reject"]
+				},
+				"sourceSha256": {
+					"type": "string",
+					"pattern": "^[a-f0-9]{64}$"
+				},
+				"capability": {
+					"type": "string",
+					"const": "image.insert"
+				},
+				"input": {
+					"type": "object",
+					"properties": {
+						"assetId": {
+							"type": "string",
+							"minLength": 1
+						},
+						"keepProportion": {
+							"default": true,
+							"type": "boolean"
+						},
+						"pageIndex": {
+							"type": "integer",
+							"minimum": 0,
+							"maximum": 9007199254740991
+						},
+						"rect": {
+							"type": "object",
+							"properties": {
+								"bottom": {
+									"type": "number"
+								},
+								"left": {
+									"type": "number"
+								},
+								"right": {
+									"type": "number"
+								},
+								"top": {
+									"type": "number"
+								}
+							},
+							"required": ["bottom", "left", "right", "top"],
+							"additionalProperties": false
+						},
+						"rotate": {
+							"default": 0,
+							"anyOf": [
+								{
+									"type": "number",
+									"const": 0
+								},
+								{
+									"type": "number",
+									"const": 90
+								},
+								{
+									"type": "number",
+									"const": 180
+								},
+								{
+									"type": "number",
+									"const": 270
+								}
+							]
+						}
+					},
+					"required": [
+						"assetId",
+						"keepProportion",
+						"pageIndex",
+						"rect",
+						"rotate"
+					],
+					"additionalProperties": false
+				}
+			},
+			"required": [
+				"contractVersion",
+				"documentId",
+				"expectedArtifacts",
+				"quality",
+				"requestId",
+				"signaturePolicy",
+				"capability",
+				"input"
+			],
+			"additionalProperties": false
+		},
+		{
+			"type": "object",
+			"properties": {
+				"contractVersion": {
+					"type": "string",
+					"const": "0.9.0"
+				},
+				"documentId": {
+					"type": "string",
+					"minLength": 1
+				},
+				"expectedArtifacts": {
+					"default": [],
+					"type": "array",
+					"items": {
+						"type": "string",
+						"enum": [
+							"document",
+							"ocr-words",
+							"page-render",
+							"report",
+							"text",
+							"thumbnail"
+						]
+					}
+				},
+				"idempotencyKey": {
+					"type": "string",
+					"minLength": 1
+				},
+				"quality": {
+					"default": "balanced",
+					"type": "string",
+					"enum": ["balanced", "fast", "reference"]
+				},
+				"requestId": {
+					"type": "string",
+					"minLength": 1
+				},
+				"signaturePolicy": {
+					"default": "reject",
+					"type": "string",
+					"enum": ["invalidate", "preserve", "reject"]
+				},
+				"sourceSha256": {
+					"type": "string",
+					"pattern": "^[a-f0-9]{64}$"
+				},
+				"capability": {
+					"type": "string",
+					"const": "image.replace"
+				},
+				"input": {
+					"type": "object",
+					"properties": {
+						"assetId": {
+							"type": "string",
+							"minLength": 1
+						},
+						"pageIndex": {
+							"type": "integer",
+							"minimum": 0,
+							"maximum": 9007199254740991
+						},
+						"xref": {
+							"type": "integer",
+							"exclusiveMinimum": 0,
+							"maximum": 9007199254740991
+						}
+					},
+					"required": ["assetId", "pageIndex", "xref"],
+					"additionalProperties": false
+				}
+			},
+			"required": [
+				"contractVersion",
+				"documentId",
+				"expectedArtifacts",
+				"quality",
+				"requestId",
+				"signaturePolicy",
+				"capability",
+				"input"
+			],
+			"additionalProperties": false
+		},
+		{
+			"type": "object",
+			"properties": {
+				"contractVersion": {
+					"type": "string",
+					"const": "0.9.0"
+				},
+				"documentId": {
+					"type": "string",
+					"minLength": 1
+				},
+				"expectedArtifacts": {
+					"default": [],
+					"type": "array",
+					"items": {
+						"type": "string",
+						"enum": [
+							"document",
+							"ocr-words",
+							"page-render",
+							"report",
+							"text",
+							"thumbnail"
+						]
+					}
+				},
+				"idempotencyKey": {
+					"type": "string",
+					"minLength": 1
+				},
+				"quality": {
+					"default": "balanced",
+					"type": "string",
+					"enum": ["balanced", "fast", "reference"]
+				},
+				"requestId": {
+					"type": "string",
+					"minLength": 1
+				},
+				"signaturePolicy": {
+					"default": "reject",
+					"type": "string",
+					"enum": ["invalidate", "preserve", "reject"]
+				},
+				"sourceSha256": {
+					"type": "string",
+					"pattern": "^[a-f0-9]{64}$"
+				},
+				"capability": {
+					"type": "string",
+					"const": "image.transform"
+				},
+				"input": {
+					"type": "object",
+					"properties": {
+						"keepProportion": {
+							"default": true,
+							"type": "boolean"
+						},
+						"pageIndex": {
+							"type": "integer",
+							"minimum": 0,
+							"maximum": 9007199254740991
+						},
+						"rect": {
+							"type": "object",
+							"properties": {
+								"bottom": {
+									"type": "number"
+								},
+								"left": {
+									"type": "number"
+								},
+								"right": {
+									"type": "number"
+								},
+								"top": {
+									"type": "number"
+								}
+							},
+							"required": ["bottom", "left", "right", "top"],
+							"additionalProperties": false
+						},
+						"rotate": {
+							"default": 0,
+							"anyOf": [
+								{
+									"type": "number",
+									"const": 0
+								},
+								{
+									"type": "number",
+									"const": 90
+								},
+								{
+									"type": "number",
+									"const": 180
+								},
+								{
+									"type": "number",
+									"const": 270
+								}
+							]
+						},
+						"xref": {
+							"type": "integer",
+							"exclusiveMinimum": 0,
+							"maximum": 9007199254740991
+						}
+					},
+					"required": ["keepProportion", "pageIndex", "rect", "rotate", "xref"],
+					"additionalProperties": false
+				}
+			},
+			"required": [
+				"contractVersion",
+				"documentId",
+				"expectedArtifacts",
+				"quality",
+				"requestId",
+				"signaturePolicy",
+				"capability",
+				"input"
+			],
+			"additionalProperties": false
+		},
+		{
+			"type": "object",
+			"properties": {
+				"contractVersion": {
+					"type": "string",
+					"const": "0.9.0"
+				},
+				"documentId": {
+					"type": "string",
+					"minLength": 1
+				},
+				"expectedArtifacts": {
+					"default": [],
+					"type": "array",
+					"items": {
+						"type": "string",
+						"enum": [
+							"document",
+							"ocr-words",
+							"page-render",
+							"report",
+							"text",
+							"thumbnail"
+						]
+					}
+				},
+				"idempotencyKey": {
+					"type": "string",
+					"minLength": 1
+				},
+				"quality": {
+					"default": "balanced",
+					"type": "string",
+					"enum": ["balanced", "fast", "reference"]
+				},
+				"requestId": {
+					"type": "string",
+					"minLength": 1
+				},
+				"signaturePolicy": {
+					"default": "reject",
+					"type": "string",
+					"enum": ["invalidate", "preserve", "reject"]
+				},
+				"sourceSha256": {
+					"type": "string",
+					"pattern": "^[a-f0-9]{64}$"
+				},
+				"capability": {
+					"type": "string",
+					"const": "link.add"
+				},
+				"input": {
+					"oneOf": [
+						{
+							"type": "object",
+							"properties": {
+								"kind": {
+									"type": "string",
+									"const": "uri"
+								},
+								"pageIndex": {
+									"type": "integer",
+									"minimum": 0,
+									"maximum": 9007199254740991
+								},
+								"rect": {
+									"type": "object",
+									"properties": {
+										"bottom": {
+											"type": "number"
+										},
+										"left": {
+											"type": "number"
+										},
+										"right": {
+											"type": "number"
+										},
+										"top": {
+											"type": "number"
+										}
+									},
+									"required": ["bottom", "left", "right", "top"],
+									"additionalProperties": false
+								},
+								"uri": {
+									"type": "string",
+									"format": "uri"
+								}
+							},
+							"required": ["kind", "pageIndex", "rect", "uri"],
+							"additionalProperties": false
+						},
+						{
+							"type": "object",
+							"properties": {
+								"kind": {
+									"type": "string",
+									"const": "page"
+								},
+								"pageIndex": {
+									"type": "integer",
+									"minimum": 0,
+									"maximum": 9007199254740991
+								},
+								"point": {
+									"type": "object",
+									"properties": {
+										"x": {
+											"type": "number"
+										},
+										"y": {
+											"type": "number"
+										}
+									},
+									"required": ["x", "y"],
+									"additionalProperties": false
+								},
+								"rect": {
+									"type": "object",
+									"properties": {
+										"bottom": {
+											"type": "number"
+										},
+										"left": {
+											"type": "number"
+										},
+										"right": {
+											"type": "number"
+										},
+										"top": {
+											"type": "number"
+										}
+									},
+									"required": ["bottom", "left", "right", "top"],
+									"additionalProperties": false
+								},
+								"targetPageIndex": {
+									"type": "integer",
+									"minimum": 0,
+									"maximum": 9007199254740991
+								}
+							},
+							"required": ["kind", "pageIndex", "rect", "targetPageIndex"],
+							"additionalProperties": false
+						}
+					]
+				}
+			},
+			"required": [
+				"contractVersion",
+				"documentId",
+				"expectedArtifacts",
+				"quality",
+				"requestId",
+				"signaturePolicy",
+				"capability",
+				"input"
+			],
+			"additionalProperties": false
+		},
+		{
+			"type": "object",
+			"properties": {
+				"contractVersion": {
+					"type": "string",
+					"const": "0.9.0"
+				},
+				"documentId": {
+					"type": "string",
+					"minLength": 1
+				},
+				"expectedArtifacts": {
+					"default": [],
+					"type": "array",
+					"items": {
+						"type": "string",
+						"enum": [
+							"document",
+							"ocr-words",
+							"page-render",
+							"report",
+							"text",
+							"thumbnail"
+						]
+					}
+				},
+				"idempotencyKey": {
+					"type": "string",
+					"minLength": 1
+				},
+				"quality": {
+					"default": "balanced",
+					"type": "string",
+					"enum": ["balanced", "fast", "reference"]
+				},
+				"requestId": {
+					"type": "string",
+					"minLength": 1
+				},
+				"signaturePolicy": {
+					"default": "reject",
+					"type": "string",
+					"enum": ["invalidate", "preserve", "reject"]
+				},
+				"sourceSha256": {
+					"type": "string",
+					"pattern": "^[a-f0-9]{64}$"
+				},
+				"capability": {
+					"type": "string",
+					"const": "link.delete"
+				},
+				"input": {
+					"type": "object",
+					"properties": {
+						"pageIndex": {
+							"type": "integer",
+							"minimum": 0,
+							"maximum": 9007199254740991
+						},
+						"xref": {
+							"type": "integer",
+							"minimum": 0,
+							"maximum": 9007199254740991
+						}
+					},
+					"required": ["pageIndex", "xref"],
+					"additionalProperties": false
+				}
+			},
+			"required": [
+				"contractVersion",
+				"documentId",
+				"expectedArtifacts",
+				"quality",
+				"requestId",
+				"signaturePolicy",
+				"capability",
+				"input"
+			],
+			"additionalProperties": false
+		},
+		{
+			"type": "object",
+			"properties": {
+				"contractVersion": {
+					"type": "string",
+					"const": "0.9.0"
+				},
+				"documentId": {
+					"type": "string",
+					"minLength": 1
+				},
+				"expectedArtifacts": {
+					"default": [],
+					"type": "array",
+					"items": {
+						"type": "string",
+						"enum": [
+							"document",
+							"ocr-words",
+							"page-render",
+							"report",
+							"text",
+							"thumbnail"
+						]
+					}
+				},
+				"idempotencyKey": {
+					"type": "string",
+					"minLength": 1
+				},
+				"quality": {
+					"default": "balanced",
+					"type": "string",
+					"enum": ["balanced", "fast", "reference"]
+				},
+				"requestId": {
+					"type": "string",
+					"minLength": 1
+				},
+				"signaturePolicy": {
+					"default": "reject",
+					"type": "string",
+					"enum": ["invalidate", "preserve", "reject"]
+				},
+				"sourceSha256": {
+					"type": "string",
+					"pattern": "^[a-f0-9]{64}$"
+				},
+				"capability": {
+					"type": "string",
+					"const": "metadata.update"
+				},
+				"input": {
+					"type": "object",
+					"properties": {
+						"fields": {
+							"type": "object",
+							"properties": {
+								"author": {
+									"anyOf": [
+										{
+											"type": "string"
+										},
+										{
+											"type": "null"
+										}
+									]
+								},
+								"creationDate": {
+									"anyOf": [
+										{
+											"type": "string"
+										},
+										{
+											"type": "null"
+										}
+									]
+								},
+								"creator": {
+									"anyOf": [
+										{
+											"type": "string"
+										},
+										{
+											"type": "null"
+										}
+									]
+								},
+								"keywords": {
+									"anyOf": [
+										{
+											"type": "string"
+										},
+										{
+											"type": "null"
+										}
+									]
+								},
+								"modDate": {
+									"anyOf": [
+										{
+											"type": "string"
+										},
+										{
+											"type": "null"
+										}
+									]
+								},
+								"producer": {
+									"anyOf": [
+										{
+											"type": "string"
+										},
+										{
+											"type": "null"
+										}
+									]
+								},
+								"subject": {
+									"anyOf": [
+										{
+											"type": "string"
+										},
+										{
+											"type": "null"
+										}
+									]
+								},
+								"title": {
+									"anyOf": [
+										{
+											"type": "string"
+										},
+										{
+											"type": "null"
+										}
+									]
+								},
+								"trapped": {
+									"anyOf": [
+										{
+											"type": "string"
+										},
+										{
+											"type": "null"
+										}
+									]
+								}
+							},
+							"additionalProperties": false
+						}
+					},
+					"required": ["fields"],
+					"additionalProperties": false
+				}
+			},
+			"required": [
+				"contractVersion",
+				"documentId",
+				"expectedArtifacts",
+				"quality",
+				"requestId",
+				"signaturePolicy",
+				"capability",
+				"input"
+			],
+			"additionalProperties": false
+		},
+		{
+			"type": "object",
+			"properties": {
+				"contractVersion": {
+					"type": "string",
+					"const": "0.9.0"
+				},
+				"documentId": {
+					"type": "string",
+					"minLength": 1
+				},
+				"expectedArtifacts": {
+					"default": [],
+					"type": "array",
+					"items": {
+						"type": "string",
+						"enum": [
+							"document",
+							"ocr-words",
+							"page-render",
+							"report",
+							"text",
+							"thumbnail"
+						]
+					}
+				},
+				"idempotencyKey": {
+					"type": "string",
+					"minLength": 1
+				},
+				"quality": {
+					"default": "balanced",
+					"type": "string",
+					"enum": ["balanced", "fast", "reference"]
+				},
+				"requestId": {
+					"type": "string",
+					"minLength": 1
+				},
+				"signaturePolicy": {
+					"default": "reject",
+					"type": "string",
+					"enum": ["invalidate", "preserve", "reject"]
+				},
+				"sourceSha256": {
+					"type": "string",
+					"pattern": "^[a-f0-9]{64}$"
+				},
+				"capability": {
+					"type": "string",
+					"const": "ocr.searchable-layer.add"
+				},
+				"input": {
+					"type": "object",
+					"properties": {
+						"includePagesWithText": {
+							"type": "boolean"
+						},
+						"wordsArtifactId": {
+							"type": "string",
+							"minLength": 1
+						}
+					},
+					"required": ["wordsArtifactId"],
+					"additionalProperties": false
+				}
+			},
+			"required": [
+				"contractVersion",
+				"documentId",
+				"expectedArtifacts",
+				"quality",
+				"requestId",
+				"signaturePolicy",
+				"capability",
+				"input"
+			],
+			"additionalProperties": false
+		},
+		{
+			"type": "object",
+			"properties": {
+				"contractVersion": {
+					"type": "string",
+					"const": "0.9.0"
+				},
+				"documentId": {
+					"type": "string",
+					"minLength": 1
+				},
+				"expectedArtifacts": {
+					"default": [],
+					"type": "array",
+					"items": {
+						"type": "string",
+						"enum": [
+							"document",
+							"ocr-words",
+							"page-render",
+							"report",
+							"text",
+							"thumbnail"
+						]
+					}
+				},
+				"idempotencyKey": {
+					"type": "string",
+					"minLength": 1
+				},
+				"quality": {
+					"default": "balanced",
+					"type": "string",
+					"enum": ["balanced", "fast", "reference"]
+				},
+				"requestId": {
+					"type": "string",
+					"minLength": 1
+				},
+				"signaturePolicy": {
+					"default": "reject",
+					"type": "string",
+					"enum": ["invalidate", "preserve", "reject"]
+				},
+				"sourceSha256": {
+					"type": "string",
+					"pattern": "^[a-f0-9]{64}$"
+				},
+				"capability": {
+					"type": "string",
+					"const": "outline.set"
+				},
+				"input": {
+					"type": "object",
+					"properties": {
+						"items": {
+							"type": "array",
+							"items": {
+								"type": "object",
+								"properties": {
+									"level": {
+										"type": "integer",
+										"exclusiveMinimum": 0,
+										"maximum": 9007199254740991
+									},
+									"pageIndex": {
+										"type": "integer",
+										"minimum": 0,
+										"maximum": 9007199254740991
+									},
+									"point": {
+										"type": "object",
+										"properties": {
+											"x": {
+												"type": "number"
+											},
+											"y": {
+												"type": "number"
+											}
+										},
+										"required": ["x", "y"],
+										"additionalProperties": false
+									},
+									"title": {
+										"type": "string",
+										"minLength": 1
+									}
+								},
+								"required": ["level", "pageIndex", "title"],
+								"additionalProperties": false
+							}
+						}
+					},
+					"required": ["items"],
+					"additionalProperties": false
+				}
+			},
+			"required": [
+				"contractVersion",
+				"documentId",
+				"expectedArtifacts",
+				"quality",
+				"requestId",
+				"signaturePolicy",
+				"capability",
+				"input"
+			],
+			"additionalProperties": false
+		},
+		{
+			"type": "object",
+			"properties": {
+				"contractVersion": {
+					"type": "string",
+					"const": "0.9.0"
+				},
+				"documentId": {
+					"type": "string",
+					"minLength": 1
+				},
+				"expectedArtifacts": {
+					"default": [],
+					"type": "array",
+					"items": {
+						"type": "string",
+						"enum": [
+							"document",
+							"ocr-words",
+							"page-render",
+							"report",
+							"text",
+							"thumbnail"
+						]
+					}
+				},
+				"idempotencyKey": {
+					"type": "string",
+					"minLength": 1
+				},
+				"quality": {
+					"default": "balanced",
+					"type": "string",
+					"enum": ["balanced", "fast", "reference"]
+				},
+				"requestId": {
+					"type": "string",
+					"minLength": 1
+				},
+				"signaturePolicy": {
+					"default": "reject",
+					"type": "string",
+					"enum": ["invalidate", "preserve", "reject"]
+				},
+				"sourceSha256": {
+					"type": "string",
+					"pattern": "^[a-f0-9]{64}$"
+				},
+				"capability": {
+					"type": "string",
+					"const": "ocr.searchable-pdf.create"
+				},
+				"input": {
+					"type": "object",
+					"properties": {
+						"deskew": {
+							"default": false,
+							"type": "boolean"
+						},
+						"languages": {
+							"default": ["eng"],
+							"minItems": 1,
+							"maxItems": 1,
+							"type": "array",
+							"items": {
+								"type": "string",
+								"enum": ["eng", "fas"]
+							}
+						},
+						"pageIndexes": {
+							"type": "array",
+							"items": {
+								"type": "integer",
+								"minimum": 0,
+								"maximum": 9007199254740991
+							}
+						},
+						"rotatePages": {
+							"default": false,
+							"type": "boolean"
+						}
+					},
+					"required": ["deskew", "languages", "rotatePages"],
+					"additionalProperties": false
+				}
+			},
+			"required": [
+				"contractVersion",
+				"documentId",
+				"expectedArtifacts",
+				"quality",
+				"requestId",
+				"signaturePolicy",
+				"capability",
+				"input"
+			],
+			"additionalProperties": false
+		},
+		{
+			"type": "object",
+			"properties": {
+				"contractVersion": {
+					"type": "string",
+					"const": "0.9.0"
+				},
+				"documentId": {
+					"type": "string",
+					"minLength": 1
+				},
+				"expectedArtifacts": {
+					"default": [],
+					"type": "array",
+					"items": {
+						"type": "string",
+						"enum": [
+							"document",
+							"ocr-words",
+							"page-render",
+							"report",
+							"text",
+							"thumbnail"
+						]
+					}
+				},
+				"idempotencyKey": {
+					"type": "string",
+					"minLength": 1
+				},
+				"quality": {
+					"default": "balanced",
+					"type": "string",
+					"enum": ["balanced", "fast", "reference"]
+				},
+				"requestId": {
+					"type": "string",
+					"minLength": 1
+				},
+				"signaturePolicy": {
+					"default": "reject",
+					"type": "string",
+					"enum": ["invalidate", "preserve", "reject"]
+				},
+				"sourceSha256": {
+					"type": "string",
+					"pattern": "^[a-f0-9]{64}$"
+				},
+				"capability": {
+					"type": "string",
+					"const": "page.boxes.normalize"
+				},
+				"input": {
+					"type": "object",
+					"properties": {
+						"pageIndexes": {
+							"minItems": 1,
+							"type": "array",
+							"items": {
+								"type": "integer",
+								"minimum": 0,
+								"maximum": 9007199254740991
+							}
+						},
+						"reference": {
+							"default": "media",
+							"type": "string",
+							"enum": ["crop", "media"]
+						}
+					},
+					"required": ["pageIndexes", "reference"],
+					"additionalProperties": false
+				}
+			},
+			"required": [
+				"contractVersion",
+				"documentId",
+				"expectedArtifacts",
+				"quality",
+				"requestId",
+				"signaturePolicy",
+				"capability",
+				"input"
+			],
+			"additionalProperties": false
+		},
+		{
+			"type": "object",
+			"properties": {
+				"contractVersion": {
+					"type": "string",
+					"const": "0.9.0"
+				},
+				"documentId": {
+					"type": "string",
+					"minLength": 1
+				},
+				"expectedArtifacts": {
+					"default": [],
+					"type": "array",
+					"items": {
+						"type": "string",
+						"enum": [
+							"document",
+							"ocr-words",
+							"page-render",
+							"report",
+							"text",
+							"thumbnail"
+						]
+					}
+				},
+				"idempotencyKey": {
+					"type": "string",
+					"minLength": 1
+				},
+				"quality": {
+					"default": "balanced",
+					"type": "string",
+					"enum": ["balanced", "fast", "reference"]
+				},
+				"requestId": {
+					"type": "string",
+					"minLength": 1
+				},
+				"signaturePolicy": {
+					"default": "reject",
+					"type": "string",
+					"enum": ["invalidate", "preserve", "reject"]
+				},
+				"sourceSha256": {
+					"type": "string",
+					"pattern": "^[a-f0-9]{64}$"
+				},
+				"capability": {
+					"type": "string",
+					"const": "page.crop"
+				},
+				"input": {
+					"type": "object",
+					"properties": {
+						"pageIndexes": {
+							"minItems": 1,
+							"type": "array",
+							"items": {
+								"type": "integer",
+								"minimum": 0,
+								"maximum": 9007199254740991
+							}
+						},
+						"rect": {
+							"type": "object",
+							"properties": {
+								"bottom": {
+									"type": "number"
+								},
+								"left": {
+									"type": "number"
+								},
+								"right": {
+									"type": "number"
+								},
+								"top": {
+									"type": "number"
+								}
+							},
+							"required": ["bottom", "left", "right", "top"],
+							"additionalProperties": false
+						}
+					},
+					"required": ["pageIndexes", "rect"],
+					"additionalProperties": false
+				}
+			},
+			"required": [
+				"contractVersion",
+				"documentId",
+				"expectedArtifacts",
+				"quality",
+				"requestId",
+				"signaturePolicy",
+				"capability",
+				"input"
+			],
+			"additionalProperties": false
+		},
+		{
+			"type": "object",
+			"properties": {
+				"contractVersion": {
+					"type": "string",
+					"const": "0.9.0"
+				},
+				"documentId": {
+					"type": "string",
+					"minLength": 1
+				},
+				"expectedArtifacts": {
+					"default": [],
+					"type": "array",
+					"items": {
+						"type": "string",
+						"enum": [
+							"document",
+							"ocr-words",
+							"page-render",
+							"report",
+							"text",
+							"thumbnail"
+						]
+					}
+				},
+				"idempotencyKey": {
+					"type": "string",
+					"minLength": 1
+				},
+				"quality": {
+					"default": "balanced",
+					"type": "string",
+					"enum": ["balanced", "fast", "reference"]
+				},
+				"requestId": {
+					"type": "string",
+					"minLength": 1
+				},
+				"signaturePolicy": {
+					"default": "reject",
+					"type": "string",
+					"enum": ["invalidate", "preserve", "reject"]
+				},
+				"sourceSha256": {
+					"type": "string",
+					"pattern": "^[a-f0-9]{64}$"
+				},
+				"capability": {
+					"type": "string",
+					"const": "page.delete"
+				},
+				"input": {
+					"type": "object",
+					"properties": {
+						"pageIndex": {
+							"type": "integer",
+							"minimum": 0,
+							"maximum": 9007199254740991
+						}
+					},
+					"required": ["pageIndex"],
+					"additionalProperties": false
+				}
+			},
+			"required": [
+				"contractVersion",
+				"documentId",
+				"expectedArtifacts",
+				"quality",
+				"requestId",
+				"signaturePolicy",
+				"capability",
+				"input"
+			],
+			"additionalProperties": false
+		},
+		{
+			"type": "object",
+			"properties": {
+				"contractVersion": {
+					"type": "string",
+					"const": "0.9.0"
+				},
+				"documentId": {
+					"type": "string",
+					"minLength": 1
+				},
+				"expectedArtifacts": {
+					"default": [],
+					"type": "array",
+					"items": {
+						"type": "string",
+						"enum": [
+							"document",
+							"ocr-words",
+							"page-render",
+							"report",
+							"text",
+							"thumbnail"
+						]
+					}
+				},
+				"idempotencyKey": {
+					"type": "string",
+					"minLength": 1
+				},
+				"quality": {
+					"default": "balanced",
+					"type": "string",
+					"enum": ["balanced", "fast", "reference"]
+				},
+				"requestId": {
+					"type": "string",
+					"minLength": 1
+				},
+				"signaturePolicy": {
+					"default": "reject",
+					"type": "string",
+					"enum": ["invalidate", "preserve", "reject"]
+				},
+				"sourceSha256": {
+					"type": "string",
+					"pattern": "^[a-f0-9]{64}$"
+				},
+				"capability": {
+					"type": "string",
+					"const": "page.duplicate"
+				},
+				"input": {
+					"type": "object",
+					"properties": {
+						"destinationIndex": {
+							"type": "integer",
+							"minimum": 0,
+							"maximum": 9007199254740991
+						},
+						"pageIndex": {
+							"type": "integer",
+							"minimum": 0,
+							"maximum": 9007199254740991
+						}
+					},
+					"required": ["pageIndex"],
+					"additionalProperties": false
+				}
+			},
+			"required": [
+				"contractVersion",
+				"documentId",
+				"expectedArtifacts",
+				"quality",
+				"requestId",
+				"signaturePolicy",
+				"capability",
+				"input"
+			],
+			"additionalProperties": false
+		},
+		{
+			"type": "object",
+			"properties": {
+				"contractVersion": {
+					"type": "string",
+					"const": "0.9.0"
+				},
+				"documentId": {
+					"type": "string",
+					"minLength": 1
+				},
+				"expectedArtifacts": {
+					"default": [],
+					"type": "array",
+					"items": {
+						"type": "string",
+						"enum": [
+							"document",
+							"ocr-words",
+							"page-render",
+							"report",
+							"text",
+							"thumbnail"
+						]
+					}
+				},
+				"idempotencyKey": {
+					"type": "string",
+					"minLength": 1
+				},
+				"quality": {
+					"default": "balanced",
+					"type": "string",
+					"enum": ["balanced", "fast", "reference"]
+				},
+				"requestId": {
+					"type": "string",
+					"minLength": 1
+				},
+				"signaturePolicy": {
+					"default": "reject",
+					"type": "string",
+					"enum": ["invalidate", "preserve", "reject"]
+				},
+				"sourceSha256": {
+					"type": "string",
+					"pattern": "^[a-f0-9]{64}$"
+				},
+				"capability": {
+					"type": "string",
+					"const": "page.extract"
+				},
+				"input": {
+					"type": "object",
+					"properties": {
+						"pageIndexes": {
+							"minItems": 1,
+							"type": "array",
+							"items": {
+								"type": "integer",
+								"minimum": 0,
+								"maximum": 9007199254740991
+							}
+						}
+					},
+					"required": ["pageIndexes"],
+					"additionalProperties": false
+				}
+			},
+			"required": [
+				"contractVersion",
+				"documentId",
+				"expectedArtifacts",
+				"quality",
+				"requestId",
+				"signaturePolicy",
+				"capability",
+				"input"
+			],
+			"additionalProperties": false
+		},
+		{
+			"type": "object",
+			"properties": {
+				"contractVersion": {
+					"type": "string",
+					"const": "0.9.0"
+				},
+				"documentId": {
+					"type": "string",
+					"minLength": 1
+				},
+				"expectedArtifacts": {
+					"default": [],
+					"type": "array",
+					"items": {
+						"type": "string",
+						"enum": [
+							"document",
+							"ocr-words",
+							"page-render",
+							"report",
+							"text",
+							"thumbnail"
+						]
+					}
+				},
+				"idempotencyKey": {
+					"type": "string",
+					"minLength": 1
+				},
+				"quality": {
+					"default": "balanced",
+					"type": "string",
+					"enum": ["balanced", "fast", "reference"]
+				},
+				"requestId": {
+					"type": "string",
+					"minLength": 1
+				},
+				"signaturePolicy": {
+					"default": "reject",
+					"type": "string",
+					"enum": ["invalidate", "preserve", "reject"]
+				},
+				"sourceSha256": {
+					"type": "string",
+					"pattern": "^[a-f0-9]{64}$"
+				},
+				"capability": {
+					"type": "string",
+					"const": "page.insert"
+				},
+				"input": {
+					"type": "object",
+					"properties": {
+						"destinationIndex": {
+							"type": "integer",
+							"minimum": 0,
+							"maximum": 9007199254740991
+						},
+						"sourceDocumentId": {
+							"type": "string",
+							"minLength": 1
+						},
+						"sourcePageIndexes": {
+							"minItems": 1,
+							"type": "array",
+							"items": {
+								"type": "integer",
+								"minimum": 0,
+								"maximum": 9007199254740991
+							}
+						}
+					},
+					"required": ["destinationIndex", "sourceDocumentId"],
+					"additionalProperties": false
+				}
+			},
+			"required": [
+				"contractVersion",
+				"documentId",
+				"expectedArtifacts",
+				"quality",
+				"requestId",
+				"signaturePolicy",
+				"capability",
+				"input"
+			],
+			"additionalProperties": false
+		},
+		{
+			"type": "object",
+			"properties": {
+				"contractVersion": {
+					"type": "string",
+					"const": "0.9.0"
+				},
+				"documentId": {
+					"type": "string",
+					"minLength": 1
+				},
+				"expectedArtifacts": {
+					"default": [],
+					"type": "array",
+					"items": {
+						"type": "string",
+						"enum": [
+							"document",
+							"ocr-words",
+							"page-render",
+							"report",
+							"text",
+							"thumbnail"
+						]
+					}
+				},
+				"idempotencyKey": {
+					"type": "string",
+					"minLength": 1
+				},
+				"quality": {
+					"default": "balanced",
+					"type": "string",
+					"enum": ["balanced", "fast", "reference"]
+				},
+				"requestId": {
+					"type": "string",
+					"minLength": 1
+				},
+				"signaturePolicy": {
+					"default": "reject",
+					"type": "string",
+					"enum": ["invalidate", "preserve", "reject"]
+				},
+				"sourceSha256": {
+					"type": "string",
+					"pattern": "^[a-f0-9]{64}$"
+				},
+				"capability": {
+					"type": "string",
+					"const": "page.header-footer.add"
+				},
+				"input": {
+					"type": "object",
+					"properties": {
+						"align": {
+							"default": "center",
+							"type": "string",
+							"enum": ["center", "left", "right"]
+						},
+						"color": {
+							"type": "object",
+							"properties": {
+								"alpha": {
+									"type": "integer",
+									"minimum": 0,
+									"maximum": 255
+								},
+								"blue": {
+									"type": "integer",
+									"minimum": 0,
+									"maximum": 255
+								},
+								"green": {
+									"type": "integer",
+									"minimum": 0,
+									"maximum": 255
+								},
+								"red": {
+									"type": "integer",
+									"minimum": 0,
+									"maximum": 255
+								}
+							},
+							"required": ["alpha", "blue", "green", "red"],
+							"additionalProperties": false
+						},
+						"fontSize": {
+							"default": 10,
+							"type": "number",
+							"exclusiveMinimum": 0
+						},
+						"margin": {
+							"default": 24,
+							"type": "number",
+							"minimum": 0
+						},
+						"pageIndexes": {
+							"minItems": 1,
+							"type": "array",
+							"items": {
+								"type": "integer",
+								"minimum": 0,
+								"maximum": 9007199254740991
+							}
+						},
+						"position": {
+							"type": "string",
+							"enum": ["footer", "header"]
+						},
+						"text": {
+							"type": "string",
+							"minLength": 1
+						}
+					},
+					"required": [
+						"align",
+						"fontSize",
+						"margin",
+						"pageIndexes",
+						"position",
+						"text"
+					],
+					"additionalProperties": false
+				}
+			},
+			"required": [
+				"contractVersion",
+				"documentId",
+				"expectedArtifacts",
+				"quality",
+				"requestId",
+				"signaturePolicy",
+				"capability",
+				"input"
+			],
+			"additionalProperties": false
+		},
+		{
+			"type": "object",
+			"properties": {
+				"contractVersion": {
+					"type": "string",
+					"const": "0.9.0"
+				},
+				"documentId": {
+					"type": "string",
+					"minLength": 1
+				},
+				"expectedArtifacts": {
+					"default": [],
+					"type": "array",
+					"items": {
+						"type": "string",
+						"enum": [
+							"document",
+							"ocr-words",
+							"page-render",
+							"report",
+							"text",
+							"thumbnail"
+						]
+					}
+				},
+				"idempotencyKey": {
+					"type": "string",
+					"minLength": 1
+				},
+				"quality": {
+					"default": "balanced",
+					"type": "string",
+					"enum": ["balanced", "fast", "reference"]
+				},
+				"requestId": {
+					"type": "string",
+					"minLength": 1
+				},
+				"signaturePolicy": {
+					"default": "reject",
+					"type": "string",
+					"enum": ["invalidate", "preserve", "reject"]
+				},
+				"sourceSha256": {
+					"type": "string",
+					"pattern": "^[a-f0-9]{64}$"
+				},
+				"capability": {
+					"type": "string",
+					"const": "page.margins.add"
+				},
+				"input": {
+					"type": "object",
+					"properties": {
+						"bottom": {
+							"default": 0,
+							"type": "number",
+							"minimum": 0
+						},
+						"left": {
+							"default": 0,
+							"type": "number",
+							"minimum": 0
+						},
+						"pageIndexes": {
+							"minItems": 1,
+							"type": "array",
+							"items": {
+								"type": "integer",
+								"minimum": 0,
+								"maximum": 9007199254740991
+							}
+						},
+						"right": {
+							"default": 0,
+							"type": "number",
+							"minimum": 0
+						},
+						"top": {
+							"default": 0,
+							"type": "number",
+							"minimum": 0
+						}
+					},
+					"required": ["bottom", "left", "pageIndexes", "right", "top"],
+					"additionalProperties": false
+				}
+			},
+			"required": [
+				"contractVersion",
+				"documentId",
+				"expectedArtifacts",
+				"quality",
+				"requestId",
+				"signaturePolicy",
+				"capability",
+				"input"
+			],
+			"additionalProperties": false
+		},
+		{
+			"type": "object",
+			"properties": {
+				"contractVersion": {
+					"type": "string",
+					"const": "0.9.0"
+				},
+				"documentId": {
+					"type": "string",
+					"minLength": 1
+				},
+				"expectedArtifacts": {
+					"default": [],
+					"type": "array",
+					"items": {
+						"type": "string",
+						"enum": [
+							"document",
+							"ocr-words",
+							"page-render",
+							"report",
+							"text",
+							"thumbnail"
+						]
+					}
+				},
+				"idempotencyKey": {
+					"type": "string",
+					"minLength": 1
+				},
+				"quality": {
+					"default": "balanced",
+					"type": "string",
+					"enum": ["balanced", "fast", "reference"]
+				},
+				"requestId": {
+					"type": "string",
+					"minLength": 1
+				},
+				"signaturePolicy": {
+					"default": "reject",
+					"type": "string",
+					"enum": ["invalidate", "preserve", "reject"]
+				},
+				"sourceSha256": {
+					"type": "string",
+					"pattern": "^[a-f0-9]{64}$"
+				},
+				"capability": {
+					"type": "string",
+					"const": "page.number.add"
+				},
+				"input": {
+					"type": "object",
+					"properties": {
+						"align": {
+							"default": "center",
+							"type": "string",
+							"enum": ["center", "left", "right"]
+						},
+						"color": {
+							"type": "object",
+							"properties": {
+								"alpha": {
+									"type": "integer",
+									"minimum": 0,
+									"maximum": 255
+								},
+								"blue": {
+									"type": "integer",
+									"minimum": 0,
+									"maximum": 255
+								},
+								"green": {
+									"type": "integer",
+									"minimum": 0,
+									"maximum": 255
+								},
+								"red": {
+									"type": "integer",
+									"minimum": 0,
+									"maximum": 255
+								}
+							},
+							"required": ["alpha", "blue", "green", "red"],
+							"additionalProperties": false
+						},
+						"fontSize": {
+							"default": 10,
+							"type": "number",
+							"exclusiveMinimum": 0
+						},
+						"margin": {
+							"default": 24,
+							"type": "number",
+							"minimum": 0
+						},
+						"pageIndexes": {
+							"minItems": 1,
+							"type": "array",
+							"items": {
+								"type": "integer",
+								"minimum": 0,
+								"maximum": 9007199254740991
+							}
+						},
+						"format": {
+							"default": "{page}",
+							"type": "string",
+							"minLength": 1
+						},
+						"position": {
+							"type": "string",
+							"enum": [
+								"bottom-center",
+								"bottom-left",
+								"bottom-right",
+								"top-center",
+								"top-left",
+								"top-right"
+							]
+						},
+						"startAt": {
+							"default": 1,
+							"type": "integer",
+							"minimum": -9007199254740991,
+							"maximum": 9007199254740991
+						}
+					},
+					"required": [
+						"align",
+						"fontSize",
+						"margin",
+						"pageIndexes",
+						"format",
+						"position",
+						"startAt"
+					],
+					"additionalProperties": false
+				}
+			},
+			"required": [
+				"contractVersion",
+				"documentId",
+				"expectedArtifacts",
+				"quality",
+				"requestId",
+				"signaturePolicy",
+				"capability",
+				"input"
+			],
+			"additionalProperties": false
+		},
+		{
+			"type": "object",
+			"properties": {
+				"contractVersion": {
+					"type": "string",
+					"const": "0.9.0"
+				},
+				"documentId": {
+					"type": "string",
+					"minLength": 1
+				},
+				"expectedArtifacts": {
+					"default": [],
+					"type": "array",
+					"items": {
+						"type": "string",
+						"enum": [
+							"document",
+							"ocr-words",
+							"page-render",
+							"report",
+							"text",
+							"thumbnail"
+						]
+					}
+				},
+				"idempotencyKey": {
+					"type": "string",
+					"minLength": 1
+				},
+				"quality": {
+					"default": "balanced",
+					"type": "string",
+					"enum": ["balanced", "fast", "reference"]
+				},
+				"requestId": {
+					"type": "string",
+					"minLength": 1
+				},
+				"signaturePolicy": {
+					"default": "reject",
+					"type": "string",
+					"enum": ["invalidate", "preserve", "reject"]
+				},
+				"sourceSha256": {
+					"type": "string",
+					"pattern": "^[a-f0-9]{64}$"
+				},
+				"capability": {
+					"type": "string",
+					"const": "page.move"
+				},
+				"input": {
+					"type": "object",
+					"properties": {
+						"destinationIndex": {
+							"type": "integer",
+							"minimum": 0,
+							"maximum": 9007199254740991
+						},
+						"pageIndex": {
+							"type": "integer",
+							"minimum": 0,
+							"maximum": 9007199254740991
+						}
+					},
+					"required": ["destinationIndex", "pageIndex"],
+					"additionalProperties": false
+				}
+			},
+			"required": [
+				"contractVersion",
+				"documentId",
+				"expectedArtifacts",
+				"quality",
+				"requestId",
+				"signaturePolicy",
+				"capability",
+				"input"
+			],
+			"additionalProperties": false
+		},
+		{
+			"type": "object",
+			"properties": {
+				"contractVersion": {
+					"type": "string",
+					"const": "0.9.0"
+				},
+				"documentId": {
+					"type": "string",
+					"minLength": 1
+				},
+				"expectedArtifacts": {
+					"default": [],
+					"type": "array",
+					"items": {
+						"type": "string",
+						"enum": [
+							"document",
+							"ocr-words",
+							"page-render",
+							"report",
+							"text",
+							"thumbnail"
+						]
+					}
+				},
+				"idempotencyKey": {
+					"type": "string",
+					"minLength": 1
+				},
+				"quality": {
+					"default": "balanced",
+					"type": "string",
+					"enum": ["balanced", "fast", "reference"]
+				},
+				"requestId": {
+					"type": "string",
+					"minLength": 1
+				},
+				"signaturePolicy": {
+					"default": "reject",
+					"type": "string",
+					"enum": ["invalidate", "preserve", "reject"]
+				},
+				"sourceSha256": {
+					"type": "string",
+					"pattern": "^[a-f0-9]{64}$"
+				},
+				"capability": {
+					"type": "string",
+					"const": "page.render"
+				},
+				"input": {
+					"type": "object",
+					"properties": {
+						"format": {
+							"default": "rgba",
+							"type": "string",
+							"enum": ["png", "rgba"]
+						},
+						"pageIndex": {
+							"type": "integer",
+							"minimum": 0,
+							"maximum": 9007199254740991
+						},
+						"scale": {
+							"type": "number",
+							"exclusiveMinimum": 0
+						}
+					},
+					"required": ["format", "pageIndex"],
+					"additionalProperties": false
+				}
+			},
+			"required": [
+				"contractVersion",
+				"documentId",
+				"expectedArtifacts",
+				"quality",
+				"requestId",
+				"signaturePolicy",
+				"capability",
+				"input"
+			],
+			"additionalProperties": false
+		},
+		{
+			"type": "object",
+			"properties": {
+				"contractVersion": {
+					"type": "string",
+					"const": "0.9.0"
+				},
+				"documentId": {
+					"type": "string",
+					"minLength": 1
+				},
+				"expectedArtifacts": {
+					"default": [],
+					"type": "array",
+					"items": {
+						"type": "string",
+						"enum": [
+							"document",
+							"ocr-words",
+							"page-render",
+							"report",
+							"text",
+							"thumbnail"
+						]
+					}
+				},
+				"idempotencyKey": {
+					"type": "string",
+					"minLength": 1
+				},
+				"quality": {
+					"default": "balanced",
+					"type": "string",
+					"enum": ["balanced", "fast", "reference"]
+				},
+				"requestId": {
+					"type": "string",
+					"minLength": 1
+				},
+				"signaturePolicy": {
+					"default": "reject",
+					"type": "string",
+					"enum": ["invalidate", "preserve", "reject"]
+				},
+				"sourceSha256": {
+					"type": "string",
+					"pattern": "^[a-f0-9]{64}$"
+				},
+				"capability": {
+					"type": "string",
+					"const": "page.reorder"
+				},
+				"input": {
+					"type": "object",
+					"properties": {
+						"pageIndexes": {
+							"minItems": 1,
+							"type": "array",
+							"items": {
+								"type": "integer",
+								"minimum": 0,
+								"maximum": 9007199254740991
+							}
+						}
+					},
+					"required": ["pageIndexes"],
+					"additionalProperties": false
+				}
+			},
+			"required": [
+				"contractVersion",
+				"documentId",
+				"expectedArtifacts",
+				"quality",
+				"requestId",
+				"signaturePolicy",
+				"capability",
+				"input"
+			],
+			"additionalProperties": false
+		},
+		{
+			"type": "object",
+			"properties": {
+				"contractVersion": {
+					"type": "string",
+					"const": "0.9.0"
+				},
+				"documentId": {
+					"type": "string",
+					"minLength": 1
+				},
+				"expectedArtifacts": {
+					"default": [],
+					"type": "array",
+					"items": {
+						"type": "string",
+						"enum": [
+							"document",
+							"ocr-words",
+							"page-render",
+							"report",
+							"text",
+							"thumbnail"
+						]
+					}
+				},
+				"idempotencyKey": {
+					"type": "string",
+					"minLength": 1
+				},
+				"quality": {
+					"default": "balanced",
+					"type": "string",
+					"enum": ["balanced", "fast", "reference"]
+				},
+				"requestId": {
+					"type": "string",
+					"minLength": 1
+				},
+				"signaturePolicy": {
+					"default": "reject",
+					"type": "string",
+					"enum": ["invalidate", "preserve", "reject"]
+				},
+				"sourceSha256": {
+					"type": "string",
+					"pattern": "^[a-f0-9]{64}$"
+				},
+				"capability": {
+					"type": "string",
+					"const": "page.resize"
+				},
+				"input": {
+					"type": "object",
+					"properties": {
+						"height": {
+							"type": "number",
+							"exclusiveMinimum": 0
+						},
+						"mode": {
+							"default": "fit",
+							"type": "string",
+							"enum": ["fit", "stretch"]
+						},
+						"pageIndexes": {
+							"minItems": 1,
+							"type": "array",
+							"items": {
+								"type": "integer",
+								"minimum": 0,
+								"maximum": 9007199254740991
+							}
+						},
+						"width": {
+							"type": "number",
+							"exclusiveMinimum": 0
+						}
+					},
+					"required": ["height", "mode", "pageIndexes", "width"],
+					"additionalProperties": false
+				}
+			},
+			"required": [
+				"contractVersion",
+				"documentId",
+				"expectedArtifacts",
+				"quality",
+				"requestId",
+				"signaturePolicy",
+				"capability",
+				"input"
+			],
+			"additionalProperties": false
+		},
+		{
+			"type": "object",
+			"properties": {
+				"contractVersion": {
+					"type": "string",
+					"const": "0.9.0"
+				},
+				"documentId": {
+					"type": "string",
+					"minLength": 1
+				},
+				"expectedArtifacts": {
+					"default": [],
+					"type": "array",
+					"items": {
+						"type": "string",
+						"enum": [
+							"document",
+							"ocr-words",
+							"page-render",
+							"report",
+							"text",
+							"thumbnail"
+						]
+					}
+				},
+				"idempotencyKey": {
+					"type": "string",
+					"minLength": 1
+				},
+				"quality": {
+					"default": "balanced",
+					"type": "string",
+					"enum": ["balanced", "fast", "reference"]
+				},
+				"requestId": {
+					"type": "string",
+					"minLength": 1
+				},
+				"signaturePolicy": {
+					"default": "reject",
+					"type": "string",
+					"enum": ["invalidate", "preserve", "reject"]
+				},
+				"sourceSha256": {
+					"type": "string",
+					"pattern": "^[a-f0-9]{64}$"
+				},
+				"capability": {
+					"type": "string",
+					"const": "page.rotate"
+				},
+				"input": {
+					"type": "object",
+					"properties": {
+						"pageIndex": {
+							"type": "integer",
+							"minimum": 0,
+							"maximum": 9007199254740991
+						},
+						"quarterTurns": {
+							"type": "integer",
+							"minimum": -9007199254740991,
+							"maximum": 9007199254740991
+						}
+					},
+					"required": ["pageIndex", "quarterTurns"],
+					"additionalProperties": false
+				}
+			},
+			"required": [
+				"contractVersion",
+				"documentId",
+				"expectedArtifacts",
+				"quality",
+				"requestId",
+				"signaturePolicy",
+				"capability",
+				"input"
+			],
+			"additionalProperties": false
+		},
+		{
+			"type": "object",
+			"properties": {
+				"contractVersion": {
+					"type": "string",
+					"const": "0.9.0"
+				},
+				"documentId": {
+					"type": "string",
+					"minLength": 1
+				},
+				"expectedArtifacts": {
+					"default": [],
+					"type": "array",
+					"items": {
+						"type": "string",
+						"enum": [
+							"document",
+							"ocr-words",
+							"page-render",
+							"report",
+							"text",
+							"thumbnail"
+						]
+					}
+				},
+				"idempotencyKey": {
+					"type": "string",
+					"minLength": 1
+				},
+				"quality": {
+					"default": "balanced",
+					"type": "string",
+					"enum": ["balanced", "fast", "reference"]
+				},
+				"requestId": {
+					"type": "string",
+					"minLength": 1
+				},
+				"signaturePolicy": {
+					"default": "reject",
+					"type": "string",
+					"enum": ["invalidate", "preserve", "reject"]
+				},
+				"sourceSha256": {
+					"type": "string",
+					"pattern": "^[a-f0-9]{64}$"
+				},
+				"capability": {
+					"type": "string",
+					"const": "page.watermark.add"
+				},
+				"input": {
+					"type": "object",
+					"properties": {
+						"color": {
+							"type": "object",
+							"properties": {
+								"alpha": {
+									"type": "integer",
+									"minimum": 0,
+									"maximum": 255
+								},
+								"blue": {
+									"type": "integer",
+									"minimum": 0,
+									"maximum": 255
+								},
+								"green": {
+									"type": "integer",
+									"minimum": 0,
+									"maximum": 255
+								},
+								"red": {
+									"type": "integer",
+									"minimum": 0,
+									"maximum": 255
+								}
+							},
+							"required": ["alpha", "blue", "green", "red"],
+							"additionalProperties": false
+						},
+						"fontSize": {
+							"default": 48,
+							"type": "number",
+							"exclusiveMinimum": 0
+						},
+						"opacity": {
+							"default": 0.2,
+							"type": "number",
+							"minimum": 0,
+							"maximum": 1
+						},
+						"pageIndexes": {
+							"minItems": 1,
+							"type": "array",
+							"items": {
+								"type": "integer",
+								"minimum": 0,
+								"maximum": 9007199254740991
+							}
+						},
+						"rotation": {
+							"default": 45,
+							"type": "number",
+							"minimum": -180,
+							"maximum": 180
+						},
+						"text": {
+							"type": "string",
+							"minLength": 1
+						}
+					},
+					"required": [
+						"fontSize",
+						"opacity",
+						"pageIndexes",
+						"rotation",
+						"text"
+					],
+					"additionalProperties": false
+				}
+			},
+			"required": [
+				"contractVersion",
+				"documentId",
+				"expectedArtifacts",
+				"quality",
+				"requestId",
+				"signaturePolicy",
+				"capability",
+				"input"
+			],
+			"additionalProperties": false
+		},
+		{
+			"type": "object",
+			"properties": {
+				"contractVersion": {
+					"type": "string",
+					"const": "0.9.0"
+				},
+				"documentId": {
+					"type": "string",
+					"minLength": 1
+				},
+				"expectedArtifacts": {
+					"default": [],
+					"type": "array",
+					"items": {
+						"type": "string",
+						"enum": [
+							"document",
+							"ocr-words",
+							"page-render",
+							"report",
+							"text",
+							"thumbnail"
+						]
+					}
+				},
+				"idempotencyKey": {
+					"type": "string",
+					"minLength": 1
+				},
+				"quality": {
+					"default": "balanced",
+					"type": "string",
+					"enum": ["balanced", "fast", "reference"]
+				},
+				"requestId": {
+					"type": "string",
+					"minLength": 1
+				},
+				"signaturePolicy": {
+					"default": "reject",
+					"type": "string",
+					"enum": ["invalidate", "preserve", "reject"]
+				},
+				"sourceSha256": {
+					"type": "string",
+					"pattern": "^[a-f0-9]{64}$"
+				},
+				"capability": {
+					"type": "string",
+					"const": "redaction.apply"
+				},
+				"input": {
+					"type": "object",
+					"properties": {
+						"expectedText": {
+							"type": "string",
+							"minLength": 1
+						},
+						"fillColor": {
+							"type": "object",
+							"properties": {
+								"alpha": {
+									"type": "integer",
+									"minimum": 0,
+									"maximum": 255
+								},
+								"blue": {
+									"type": "integer",
+									"minimum": 0,
+									"maximum": 255
+								},
+								"green": {
+									"type": "integer",
+									"minimum": 0,
+									"maximum": 255
+								},
+								"red": {
+									"type": "integer",
+									"minimum": 0,
+									"maximum": 255
+								}
+							},
+							"required": ["alpha", "blue", "green", "red"],
+							"additionalProperties": false
+						},
+						"pageIndex": {
+							"type": "integer",
+							"minimum": 0,
+							"maximum": 9007199254740991
+						},
+						"rects": {
+							"minItems": 1,
+							"type": "array",
+							"items": {
+								"type": "object",
+								"properties": {
+									"bottom": {
+										"type": "number"
+									},
+									"left": {
+										"type": "number"
+									},
+									"right": {
+										"type": "number"
+									},
+									"top": {
+										"type": "number"
+									}
+								},
+								"required": ["bottom", "left", "right", "top"],
+								"additionalProperties": false
+							}
+						}
+					},
+					"required": ["pageIndex", "rects"],
+					"additionalProperties": false
+				}
+			},
+			"required": [
+				"contractVersion",
+				"documentId",
+				"expectedArtifacts",
+				"quality",
+				"requestId",
+				"signaturePolicy",
+				"capability",
+				"input"
+			],
+			"additionalProperties": false
+		},
+		{
+			"type": "object",
+			"properties": {
+				"contractVersion": {
+					"type": "string",
+					"const": "0.9.0"
+				},
+				"documentId": {
+					"type": "string",
+					"minLength": 1
+				},
+				"expectedArtifacts": {
+					"default": [],
+					"type": "array",
+					"items": {
+						"type": "string",
+						"enum": [
+							"document",
+							"ocr-words",
+							"page-render",
+							"report",
+							"text",
+							"thumbnail"
+						]
+					}
+				},
+				"idempotencyKey": {
+					"type": "string",
+					"minLength": 1
+				},
+				"quality": {
+					"default": "balanced",
+					"type": "string",
+					"enum": ["balanced", "fast", "reference"]
+				},
+				"requestId": {
+					"type": "string",
+					"minLength": 1
+				},
+				"signaturePolicy": {
+					"default": "reject",
+					"type": "string",
+					"enum": ["invalidate", "preserve", "reject"]
+				},
+				"sourceSha256": {
+					"type": "string",
+					"pattern": "^[a-f0-9]{64}$"
+				},
+				"capability": {
+					"type": "string",
+					"const": "scan.patch"
+				},
+				"input": {
+					"type": "object",
+					"properties": {
+						"background": {
+							"type": "object",
+							"properties": {
+								"alpha": {
+									"type": "integer",
+									"minimum": 0,
+									"maximum": 255
+								},
+								"blue": {
+									"type": "integer",
+									"minimum": 0,
+									"maximum": 255
+								},
+								"green": {
+									"type": "integer",
+									"minimum": 0,
+									"maximum": 255
+								},
+								"red": {
+									"type": "integer",
+									"minimum": 0,
+									"maximum": 255
+								}
+							},
+							"required": ["alpha", "blue", "green", "red"],
+							"additionalProperties": false
+						},
+						"baselineOffset": {
+							"type": "number"
+						},
+						"fontFamily": {
+							"type": "string",
+							"enum": ["Liberation Mono", "Liberation Sans", "Liberation Serif"]
+						},
+						"fontSize": {
+							"type": "number",
+							"exclusiveMinimum": 0
+						},
+						"fontSlant": {
+							"type": "string",
+							"enum": ["italic", "upright"]
+						},
+						"fontWeight": {
+							"type": "string",
+							"enum": ["bold", "regular"]
+						},
+						"letterSpacing": {
+							"type": "number"
+						},
+						"pageIndex": {
+							"type": "integer",
+							"minimum": 0,
+							"maximum": 9007199254740991
+						},
+						"rect": {
+							"type": "object",
+							"properties": {
+								"bottom": {
+									"type": "number"
+								},
+								"left": {
+									"type": "number"
+								},
+								"right": {
+									"type": "number"
+								},
+								"top": {
+									"type": "number"
+								}
+							},
+							"required": ["bottom", "left", "right", "top"],
+							"additionalProperties": false
+						},
+						"sourceText": {
+							"type": "string"
+						},
+						"text": {
+							"type": "string",
+							"minLength": 1
+						},
+						"textColor": {
+							"type": "object",
+							"properties": {
+								"alpha": {
+									"type": "integer",
+									"minimum": 0,
+									"maximum": 255
+								},
+								"blue": {
+									"type": "integer",
+									"minimum": 0,
+									"maximum": 255
+								},
+								"green": {
+									"type": "integer",
+									"minimum": 0,
+									"maximum": 255
+								},
+								"red": {
+									"type": "integer",
+									"minimum": 0,
+									"maximum": 255
+								}
+							},
+							"required": ["alpha", "blue", "green", "red"],
+							"additionalProperties": false
+						}
+					},
+					"required": ["pageIndex", "rect", "text"],
+					"additionalProperties": false
+				}
+			},
+			"required": [
+				"contractVersion",
+				"documentId",
+				"expectedArtifacts",
+				"quality",
+				"requestId",
+				"signaturePolicy",
+				"capability",
+				"input"
+			],
+			"additionalProperties": false
+		},
+		{
+			"type": "object",
+			"properties": {
+				"contractVersion": {
+					"type": "string",
+					"const": "0.9.0"
+				},
+				"documentId": {
+					"type": "string",
+					"minLength": 1
+				},
+				"expectedArtifacts": {
+					"default": [],
+					"type": "array",
+					"items": {
+						"type": "string",
+						"enum": [
+							"document",
+							"ocr-words",
+							"page-render",
+							"report",
+							"text",
+							"thumbnail"
+						]
+					}
+				},
+				"idempotencyKey": {
+					"type": "string",
+					"minLength": 1
+				},
+				"quality": {
+					"default": "balanced",
+					"type": "string",
+					"enum": ["balanced", "fast", "reference"]
+				},
+				"requestId": {
+					"type": "string",
+					"minLength": 1
+				},
+				"signaturePolicy": {
+					"default": "reject",
+					"type": "string",
+					"enum": ["invalidate", "preserve", "reject"]
+				},
+				"sourceSha256": {
+					"type": "string",
+					"pattern": "^[a-f0-9]{64}$"
+				},
+				"capability": {
+					"type": "string",
+					"const": "standard.validate"
+				},
+				"input": {
+					"type": "object",
+					"properties": {
+						"profile": {
+							"type": "string",
+							"enum": [
+								"pdfa-1b",
+								"pdfa-2b",
+								"pdfa-2u",
+								"pdfa-3b",
+								"pdfa-3u",
+								"pdfa-4",
+								"pdfua-1",
+								"pdfua-2"
+							]
+						}
+					},
+					"required": ["profile"],
+					"additionalProperties": false
+				}
+			},
+			"required": [
+				"contractVersion",
+				"documentId",
+				"expectedArtifacts",
+				"quality",
+				"requestId",
+				"signaturePolicy",
+				"capability",
+				"input"
+			],
+			"additionalProperties": false
+		},
+		{
+			"type": "object",
+			"properties": {
+				"contractVersion": {
+					"type": "string",
+					"const": "0.9.0"
+				},
+				"documentId": {
+					"type": "string",
+					"minLength": 1
+				},
+				"expectedArtifacts": {
+					"default": [],
+					"type": "array",
+					"items": {
+						"type": "string",
+						"enum": [
+							"document",
+							"ocr-words",
+							"page-render",
+							"report",
+							"text",
+							"thumbnail"
+						]
+					}
+				},
+				"idempotencyKey": {
+					"type": "string",
+					"minLength": 1
+				},
+				"quality": {
+					"default": "balanced",
+					"type": "string",
+					"enum": ["balanced", "fast", "reference"]
+				},
+				"requestId": {
+					"type": "string",
+					"minLength": 1
+				},
+				"signaturePolicy": {
+					"default": "reject",
+					"type": "string",
+					"enum": ["invalidate", "preserve", "reject"]
+				},
+				"sourceSha256": {
+					"type": "string",
+					"pattern": "^[a-f0-9]{64}$"
+				},
+				"capability": {
+					"type": "string",
+					"const": "text.extract"
+				},
+				"input": {
+					"type": "object",
+					"properties": {
+						"pageIndex": {
+							"type": "integer",
+							"minimum": 0,
+							"maximum": 9007199254740991
+						}
+					},
+					"additionalProperties": false
+				}
+			},
+			"required": [
+				"contractVersion",
+				"documentId",
+				"expectedArtifacts",
+				"quality",
+				"requestId",
+				"signaturePolicy",
+				"capability",
+				"input"
+			],
+			"additionalProperties": false
+		},
+		{
+			"type": "object",
+			"properties": {
+				"contractVersion": {
+					"type": "string",
+					"const": "0.9.0"
+				},
+				"documentId": {
+					"type": "string",
+					"minLength": 1
+				},
+				"expectedArtifacts": {
+					"default": [],
+					"type": "array",
+					"items": {
+						"type": "string",
+						"enum": [
+							"document",
+							"ocr-words",
+							"page-render",
+							"report",
+							"text",
+							"thumbnail"
+						]
+					}
+				},
+				"idempotencyKey": {
+					"type": "string",
+					"minLength": 1
+				},
+				"quality": {
+					"default": "balanced",
+					"type": "string",
+					"enum": ["balanced", "fast", "reference"]
+				},
+				"requestId": {
+					"type": "string",
+					"minLength": 1
+				},
+				"signaturePolicy": {
+					"default": "reject",
+					"type": "string",
+					"enum": ["invalidate", "preserve", "reject"]
+				},
+				"sourceSha256": {
+					"type": "string",
+					"pattern": "^[a-f0-9]{64}$"
+				},
+				"capability": {
+					"type": "string",
+					"const": "text.layout.analyze"
+				},
+				"input": {
+					"type": "object",
+					"properties": {
+						"pageIndexes": {
+							"type": "array",
+							"items": {
+								"type": "integer",
+								"minimum": 0,
+								"maximum": 9007199254740991
+							}
+						}
+					},
+					"additionalProperties": false
+				}
+			},
+			"required": [
+				"contractVersion",
+				"documentId",
+				"expectedArtifacts",
+				"quality",
+				"requestId",
+				"signaturePolicy",
+				"capability",
+				"input"
+			],
+			"additionalProperties": false
+		},
+		{
+			"type": "object",
+			"properties": {
+				"contractVersion": {
+					"type": "string",
+					"const": "0.9.0"
+				},
+				"documentId": {
+					"type": "string",
+					"minLength": 1
+				},
+				"expectedArtifacts": {
+					"default": [],
+					"type": "array",
+					"items": {
+						"type": "string",
+						"enum": [
+							"document",
+							"ocr-words",
+							"page-render",
+							"report",
+							"text",
+							"thumbnail"
+						]
+					}
+				},
+				"idempotencyKey": {
+					"type": "string",
+					"minLength": 1
+				},
+				"quality": {
+					"default": "balanced",
+					"type": "string",
+					"enum": ["balanced", "fast", "reference"]
+				},
+				"requestId": {
+					"type": "string",
+					"minLength": 1
+				},
+				"signaturePolicy": {
+					"default": "reject",
+					"type": "string",
+					"enum": ["invalidate", "preserve", "reject"]
+				},
+				"sourceSha256": {
+					"type": "string",
+					"pattern": "^[a-f0-9]{64}$"
+				},
+				"capability": {
+					"type": "string",
+					"const": "text.replace"
+				},
+				"input": {
+					"type": "object",
+					"properties": {
+						"runId": {
+							"type": "string",
+							"minLength": 1
+						},
+						"text": {
+							"type": "string"
+						}
+					},
+					"required": ["runId", "text"],
+					"additionalProperties": false
+				}
+			},
+			"required": [
+				"contractVersion",
+				"documentId",
+				"expectedArtifacts",
+				"quality",
+				"requestId",
+				"signaturePolicy",
+				"capability",
+				"input"
+			],
+			"additionalProperties": false
+		},
+		{
+			"type": "object",
+			"properties": {
+				"contractVersion": {
+					"type": "string",
+					"const": "0.9.0"
+				},
+				"documentId": {
+					"type": "string",
+					"minLength": 1
+				},
+				"expectedArtifacts": {
+					"default": [],
+					"type": "array",
+					"items": {
+						"type": "string",
+						"enum": [
+							"document",
+							"ocr-words",
+							"page-render",
+							"report",
+							"text",
+							"thumbnail"
+						]
+					}
+				},
+				"idempotencyKey": {
+					"type": "string",
+					"minLength": 1
+				},
+				"quality": {
+					"default": "balanced",
+					"type": "string",
+					"enum": ["balanced", "fast", "reference"]
+				},
+				"requestId": {
+					"type": "string",
+					"minLength": 1
+				},
+				"signaturePolicy": {
+					"default": "reject",
+					"type": "string",
+					"enum": ["invalidate", "preserve", "reject"]
+				},
+				"sourceSha256": {
+					"type": "string",
+					"pattern": "^[a-f0-9]{64}$"
+				},
+				"capability": {
+					"type": "string",
+					"const": "text.reflow"
+				},
+				"input": {
+					"type": "object",
+					"properties": {
+						"fallbackPolicy": {
+							"default": "compatible",
+							"type": "string",
+							"enum": ["compatible", "exact-only", "reject"]
+						},
+						"fitPolicy": {
+							"type": "string",
+							"enum": [
+								"adjust-tracking",
+								"allow-overflow",
+								"expand-frame",
+								"preserve-size",
+								"reduce-size",
+								"wrap-frame"
+							]
+						},
+						"frame": {
+							"type": "object",
+							"properties": {
+								"bottom": {
+									"type": "number"
+								},
+								"left": {
+									"type": "number"
+								},
+								"right": {
+									"type": "number"
+								},
+								"top": {
+									"type": "number"
+								}
+							},
+							"required": ["bottom", "left", "right", "top"],
+							"additionalProperties": false
+						},
+						"maxTrackingReduction": {
+							"type": "number",
+							"minimum": 0
+						},
+						"minFontSize": {
+							"type": "number",
+							"exclusiveMinimum": 0
+						},
+						"runId": {
+							"type": "string",
+							"minLength": 1
+						},
+						"text": {
+							"type": "string"
+						}
+					},
+					"required": ["fallbackPolicy", "fitPolicy", "runId", "text"],
+					"additionalProperties": false
+				}
+			},
+			"required": [
+				"contractVersion",
+				"documentId",
+				"expectedArtifacts",
+				"quality",
+				"requestId",
+				"signaturePolicy",
+				"capability",
+				"input"
+			],
+			"additionalProperties": false
+		},
+		{
+			"type": "object",
+			"properties": {
+				"contractVersion": {
+					"type": "string",
+					"const": "0.9.0"
+				},
+				"documentId": {
+					"type": "string",
+					"minLength": 1
+				},
+				"expectedArtifacts": {
+					"default": [],
+					"type": "array",
+					"items": {
+						"type": "string",
+						"enum": [
+							"document",
+							"ocr-words",
+							"page-render",
+							"report",
+							"text",
+							"thumbnail"
+						]
+					}
+				},
+				"idempotencyKey": {
+					"type": "string",
+					"minLength": 1
+				},
+				"quality": {
+					"default": "balanced",
+					"type": "string",
+					"enum": ["balanced", "fast", "reference"]
+				},
+				"requestId": {
+					"type": "string",
+					"minLength": 1
+				},
+				"signaturePolicy": {
+					"default": "reject",
+					"type": "string",
+					"enum": ["invalidate", "preserve", "reject"]
+				},
+				"sourceSha256": {
+					"type": "string",
+					"pattern": "^[a-f0-9]{64}$"
+				},
+				"capability": {
+					"type": "string",
+					"const": "text.runs.list"
+				},
+				"input": {
+					"type": "object",
+					"properties": {
+						"pageIndex": {
+							"type": "integer",
+							"minimum": 0,
+							"maximum": 9007199254740991
+						}
+					},
+					"required": ["pageIndex"],
+					"additionalProperties": false
+				}
+			},
+			"required": [
+				"contractVersion",
+				"documentId",
+				"expectedArtifacts",
+				"quality",
+				"requestId",
+				"signaturePolicy",
+				"capability",
+				"input"
+			],
+			"additionalProperties": false
+		}
+	],
+	"title": "PDF Workbench document-operation contract"
+}
