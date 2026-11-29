@@ -2,8 +2,8 @@ from __future__ import annotations
 
 DEFAULT_OCR_VERSION = "PP-OCRv6"
 DEFAULT_DEVICE = "cpu"
-DEFAULT_RECONCILE_MODEL = "claude-sonnet-4-6"
-DEFAULT_SUPERWHISPER_URL = "http://127.0.0.1:8787"
+DEFAULT_RECONCILE_MODEL = "anthropic-claude-sonnet-5"
+DEFAULT_SUPERWHISPER_URL = "https://voice-lab.peacockery.studio"
 
 LANGUAGE_MAP = {
     "ara": "ar",
@@ -30,4 +30,4 @@ LANGUAGE_MAP = {
 # Advertise only corpus-backed production profiles. RapidOCR has additional
 # recognizers, but each enters this set only after its model/runtime combination
 # passes the shared accuracy, geometry, and preservation corpus.
-SUPPORTED_LANGUAGES = frozenset({"en", "eng", "fa", "fas", "per"})
+SUPPORTED_LANGUAGES = frozenset({"en", "eng", "fa", "fas", "per", "fr", "fra"})

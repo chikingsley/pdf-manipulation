@@ -21,6 +21,7 @@ if TYPE_CHECKING:
 
 ENGLISH_LANGUAGES = {"en", "eng"}
 PERSIAN_LANGUAGES = {"fa", "fas", "per"}
+LATIN_LANGUAGES = {"fr", "fra"}
 RapidOcrEngineName = TypingLiteral["onnxruntime", "openvino", "paddle", "mnn", "torch"]
 DEFAULT_ENGINE: RapidOcrEngineName = "onnxruntime"
 ENGINE_TYPES: dict[RapidOcrEngineName, EngineType] = {
@@ -170,7 +171,7 @@ def _get_rapidocr(*, engine: RapidOcrEngineName, recognition_language: str | Non
 
 
 def _create_rapidocr(*, engine: RapidOcrEngineName, recognition_language: str | None) -> Any:  # noqa: ANN401
-    language = "fas" if recognition_language == "arabic" else "eng"
+    language = "fas" if recognition_language == "arabic" else ("fra" if recognition_language == "latin" else "eng")
     supported, reason = profile_support(engine=engine, languages=(language,))
     if not supported:
         raise ValueError(reason)
@@ -194,6 +195,8 @@ def _create_rapidocr(*, engine: RapidOcrEngineName, recognition_language: str | 
                 "Rec.ocr_version": OCRVersion.PPOCRV5,
             }
         )
+    elif recognition_language == "latin":
+        params["Rec.lang_type"] = "fr"
     if engine == "paddle":
         params["EngineConfig.paddle.use_cuda"] = True
     elif engine == "torch":
@@ -224,6 +227,8 @@ def _recognition_language_for_code(language: str) -> str | None:
         return None
     if normalized in PERSIAN_LANGUAGES:
         return "arabic"
+    if normalized in LATIN_LANGUAGES:
+        return "latin"
     message = f"RapidOCR language {language!r} does not have a corpus-backed production profile"
     raise ValueError(message)
 
@@ -257,7 +262,8 @@ def _model_record(
     root = Path(config.model_root_dir)
     version_name = str(config.ocr_version.value)
     model_type = str(config.model_type.value)
-    language = str(config.lang_type.value)
+    lang_type = config.lang_type
+    language = str(lang_type.value if isinstance(lang_type, LangRec) else lang_type)
     if version_name == "PP-OCRv6":
         stem = f"PP-OCRv6_{task}_{model_type}"
     else:

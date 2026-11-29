@@ -55,8 +55,8 @@ def test_pipeline_auto_reconciles_and_rebuilds(tmp_path: Path, monkeypatch: pyte
     ) -> tuple[int, int]:
         assert words_jsonl == out_dir.resolve() / "searchable" / "input.words.jsonl"
         assert len(sidecars) == 1
-        assert base_url == "http://127.0.0.1:8787"
-        assert model == "claude-sonnet-4-6"
+        assert base_url == "https://voice-lab.peacockery.studio"
+        assert model == "anthropic-claude-sonnet-5"
         assert timeout == 600.0
         assert api_key == "test-token"
         output_jsonl.parent.mkdir(parents=True, exist_ok=True)

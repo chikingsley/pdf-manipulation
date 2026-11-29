@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING, cast
 
 from pdf_pipeline.ocr.adapters.surya import load_surya_overlay_pages
 from pdf_pipeline.ocr.benchmark import BENCHMARK_ENGINES, DEFAULT_ENGINES, run_ocr_benchmark
-from pdf_pipeline.ocr.constants import DEFAULT_RECONCILE_MODEL
+from pdf_pipeline.ocr.constants import DEFAULT_RECONCILE_MODEL, DEFAULT_SUPERWHISPER_URL
 from pdf_pipeline.ocr.mistral_sidecar import run_mistral_ocr
 from pdf_pipeline.ocr.rebuild import rebuild_pdf
 from pdf_pipeline.ocr.reconcile import apply_local_corrections, reconcile_words
@@ -96,7 +96,7 @@ def add_reconcile_command(subparsers: argparse._SubParsersAction[argparse.Argume
     reconcile.add_argument("--words-jsonl", type=Path, required=True)
     reconcile.add_argument("--sidecar", type=Path, action="append", required=True)
     reconcile.add_argument("--out", type=Path, required=True)
-    reconcile.add_argument("--base-url", default="http://127.0.0.1:8787")
+    reconcile.add_argument("--base-url", default=DEFAULT_SUPERWHISPER_URL)
     reconcile.add_argument("--model", default=DEFAULT_RECONCILE_MODEL)
     reconcile.add_argument("--timeout", type=float, default=600.0)
     reconcile.set_defaults(func=run_reconcile)
@@ -192,7 +192,7 @@ def add_pipeline_command(subparsers: argparse._SubParsersAction[argparse.Argumen
         action="store_false",
         help="Skip the corrected-PDF rebuild.",
     )
-    pipeline.add_argument("--base-url", default="http://127.0.0.1:8787")
+    pipeline.add_argument("--base-url", default=DEFAULT_SUPERWHISPER_URL)
     pipeline.add_argument("--model", default=DEFAULT_RECONCILE_MODEL)
     pipeline.add_argument("--timeout", type=float, default=600.0)
     pipeline.add_argument("--final-pdf", type=Path, help="Copy the best generated PDF to this path.")

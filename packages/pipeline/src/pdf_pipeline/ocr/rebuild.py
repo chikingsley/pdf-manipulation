@@ -79,29 +79,31 @@ def rebuild_pdf(input_pdf: Path, words_jsonl: Path, output_pdf: Path, font_file:
             scale_y = page.rect.height / max(record.height, 1)
             if resolved_font_file:
                 page.insert_font(fontname=OCR_FONT_NAME, fontfile=os.fspath(resolved_font_file))
-            for word in record.words:
-                text = word_text(word)
+            for line in record.lines:
+                texts = [word_text(word) for word in line.words]
+                text = " ".join(part for part in texts if part.strip())
                 if text.strip() == "":
                     continue
-                rect = fitz.Rect(
-                    word.bbox.left * scale_x,
-                    word.bbox.top * scale_y,
-                    word.bbox.right * scale_x,
-                    word.bbox.bottom * scale_y,
+                lrect = fitz.Rect(
+                    max(line.bbox.left, 0.0) * scale_x,
+                    max(line.bbox.top, 0.0) * scale_y,
+                    min(line.bbox.right, record.width) * scale_x,
+                    min(line.bbox.bottom, record.height) * scale_y,
                 )
-                if rect.is_empty or rect.is_infinite:
+                if lrect.is_empty or lrect.is_infinite:
                     continue
+                line_size = min(max(lrect.height * 0.78, 1.0), 14.0)
                 page.insert_text(
-                    (rect.x0, rect.y1),
+                    (lrect.x0, lrect.y1),
                     text,
-                    fontsize=font_size(word, scale_y),
+                    fontsize=line_size,
                     fontname=OCR_FONT_NAME if resolved_font_file else "helv",
                     render_mode=3,
                     overlay=True,
                     fill_opacity=0,
                     stroke_opacity=0,
                 )
-                boxes += 1
+                boxes += len(line.words)
         # Corrected layers must not rewrite the source raster. Leaving existing
         # streams untouched keeps their encoded bytes stable while adding only
         # font and invisible-text objects.

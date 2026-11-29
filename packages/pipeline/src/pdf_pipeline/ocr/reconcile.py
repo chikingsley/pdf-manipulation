@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import os
+import time
 from pathlib import Path
 from typing import Any
 
@@ -48,7 +49,7 @@ def page_prompt(record: PageRecord, sidecars: list[Path]) -> str:
     for line in record.lines:
         words = " ".join(f"{word.id}={word.text}" for word in line.words)
         ocr_lines.append(f"{line.id}: {words}")
-    sidecar_parts = [f"## {sidecar.name}\n\n{sidecar.read_text(encoding='utf-8')[:20000]}" for sidecar in sidecars]
+    sidecar_parts = [f"## {sidecar.name}\n\n{_sidecar_page_section(sidecar, record.page_number)}" for sidecar in sidecars]
     return "\n\n".join(
         [
             f"Page: {record.page_number}",
@@ -58,6 +59,19 @@ def page_prompt(record: PageRecord, sidecars: list[Path]) -> str:
             "\n\n---\n\n".join(sidecar_parts),
         ]
     )
+
+
+def _sidecar_page_section(sidecar: Path, page_number: int) -> str:
+    """Return only the sidecar text for the requested page (bounded fallback)."""
+    text = sidecar.read_text(encoding="utf-8")
+    start_marker = f"<!-- page {page_number} -->"
+    next_marker = f"<!-- page {page_number + 1} -->"
+    start = text.find(start_marker)
+    if start == -1:
+        return text[:20000]
+    end = text.find(next_marker, start)
+    section = text[start:end] if end != -1 else text[start:]
+    return section[:20000]
 
 
 def call_superwhisper(
@@ -70,16 +84,30 @@ def call_superwhisper(
     timeout: float,
 ) -> ReconcileResponse:
     headers = {"Authorization": f"Bearer {api_key}"}
+    prompt = page_prompt(record, sidecars)
     body = {
         "model": model,
-        "system": SYSTEM_PROMPT,
-        "messages": [{"role": "user", "content": page_prompt(record, sidecars)}],
-        "max_tokens": 4096,
-        "response_format": {"type": "json_object"},
+        "messages": [
+            {"role": "system", "content": SYSTEM_PROMPT},
+            {"role": "user", "content": prompt},
+        ],
+        "maxOutputTokens": 4096,
     }
-    with httpx.Client(base_url=base_url.rstrip("/"), headers=headers, timeout=timeout) as client:
-        response = client.post("/v1/text/generate", json=body)
-        response.raise_for_status()
+    url = base_url.rstrip("/") + "/v1/text"
+    attempts = 3
+    for attempt in range(attempts):
+        try:
+            with httpx.Client(headers=headers, timeout=httpx.Timeout(timeout, connect=15.0)) as client:
+                response = client.post(url, json=body)
+            if response.status_code < 500:
+                break
+        except (httpx.HTTPError, httpx.TimeoutException) as error:
+            if attempt == attempts - 1:
+                raise error
+            time.sleep(2.0 * (attempt + 1))
+            continue
+        time.sleep(2.0 * (attempt + 1))
+    response.raise_for_status()
     payload = response.json()
     text = str(payload.get("text", ""))
     return ReconcileResponse.model_validate(extract_json(text))
@@ -179,23 +207,33 @@ def reconcile_words(
     timeout: float = 600.0,
     api_key: str | None = None,
 ) -> tuple[int, int]:
-    token = api_key or os.environ.get("SUPERWHISPER_API_KEY")
+    token = api_key or os.environ.get("PEACOCKERY_VOICE_LAB_API_KEY") or os.environ.get("SUPERWHISPER_API_KEY")
     if token is None or token.strip() == "":
-        raise SystemExit("SUPERWHISPER_API_KEY is required")
+        raise SystemExit("PEACOCKERY_VOICE_LAB_API_KEY is required")
     records = load_page_records(words_jsonl)
     corrections_total = 0
+    skipped_pages: list[int] = []
     corrected_records: list[PageRecord] = []
     for record in records:
-        reconcile = call_superwhisper(
-            base_url=base_url,
-            api_key=token,
-            model=model,
-            record=record,
-            sidecars=sidecars,
-            timeout=timeout,
-        )
-        corrected, count = apply_correction_response(record, reconcile)
+        try:
+            reconcile = call_superwhisper(
+                base_url=base_url,
+                api_key=token,
+                model=model,
+                record=record,
+                sidecars=sidecars,
+                timeout=timeout,
+            )
+            corrected, count = apply_correction_response(record, reconcile)
+        except Exception as error:  # noqa: BLE001 - per-page resilience
+            print(f"  ! page {record.page_number} reconcile failed: {error}")
+            skipped_pages.append(record.page_number)
+            corrected, count = record, 0
         corrections_total += count
         corrected_records.append(corrected)
+        if len(corrected_records) % 10 == 0 or len(corrected_records) == len(records):
+            print(f"  reconciled {len(corrected_records)}/{len(records)} pages")
     _write_page_records(output_jsonl, corrected_records)
+    if skipped_pages:
+        print(f"skipped (kept original OCR text): {skipped_pages}")
     return len(corrected_records), corrections_total

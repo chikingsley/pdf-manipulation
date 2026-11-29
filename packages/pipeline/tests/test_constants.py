@@ -11,7 +11,8 @@ def test_persian_aliases_map_to_fa_and_only_corpus_backed_profiles_are_advertise
     assert LANGUAGE_MAP["fas"] == "fa"
     assert LANGUAGE_MAP["per"] == "fa"
     assert "fa" in SUPPORTED_LANGUAGES
-    assert {"en", "eng", "fa", "fas", "per"} == SUPPORTED_LANGUAGES
+    assert "fr" in SUPPORTED_LANGUAGES
+    assert {"en", "eng", "fa", "fas", "per", "fr", "fra"} == SUPPORTED_LANGUAGES
 
 
 def test_arabic_script_runtime_dependency_is_declared_and_importable() -> None:

@@ -36,6 +36,17 @@ def polygon_to_bbox(poly: object) -> BBox:
     return BBox(left=min(xs), top=top, right=max(xs), bottom=bottom)
 
 
+def clamp_bbox(box: BBox, width: int, height: int) -> BBox:
+    """Clip a box to the raster dimensions, dropping zero-area collapses."""
+    left = min(max(box.left, 0.0), float(width))
+    top = min(max(box.top, 0.0), float(height))
+    right = min(max(box.right, 0.0), float(width))
+    bottom = min(max(box.bottom, 0.0), float(height))
+    if right <= left or bottom <= top:
+        raise ValueError("degenerate OCR box after clamping")
+    return BBox(left=left, top=top, right=right, bottom=bottom)
+
+
 def union_bbox(boxes: list[BBox]) -> BBox:
     return BBox(
         left=min(box.left for box in boxes),
@@ -179,6 +190,10 @@ def rapidocr_result_to_page_record(
         if line_box is None:
             continue
         line_bbox = polygon_to_bbox(line_box)
+        try:
+            line_bbox = clamp_bbox(line_bbox, width, height)
+        except ValueError:
+            continue
         confidence = coerce_score(item.get("score"))
         words = rapidocr_words(word_results[line_index] if line_index < len(word_results) else None)
         token_line, region_line = rapidocr_word_parts(words)
@@ -191,6 +206,15 @@ def rapidocr_result_to_page_record(
             token_line=token_line,
             region_line=region_line,
         )
+        def _clamped(word: object) -> WordRecord | None:
+            try:
+                return word.model_copy(update={"bbox": clamp_bbox(word.bbox, width, height)})
+            except ValueError:
+                return None
+
+        line_words_result = [
+            word for word in (_clamped(word) for word in line_words_result) if word is not None
+        ]
         lines.append(
             LineRecord(
                 id=f"p{page_number:04d}-l{line_index + 1:04d}",
